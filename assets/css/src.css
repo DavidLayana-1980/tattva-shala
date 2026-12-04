@@ -1,0 +1,547 @@
+@import "tailwindcss";
+
+:root {
+  --color-paper: #FAFAFA;
+  --color-paper-alt: #F1EFEA;
+  --color-slate: #264350;
+  --color-slate-muted: #5A727D;
+  --color-sand: #C6A984;
+  --color-border: rgba(38, 67, 80, 0.14);
+  --font-logo: "Italiana", "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  background-color: var(--color-paper);
+  color: var(--color-slate);
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  background-image: radial-gradient(rgba(38, 67, 80, 0.03) 0.75px, transparent 0);
+  background-size: 14px 14px;
+}
+
+h1, h2, h3, .font-editorial {
+  font-family: var(--font-serif);
+  font-weight: 300;
+  color: var(--color-slate);
+}
+
+/* =========================================================
+   01. HEADER + MENÚ MÓVIL
+========================================================= */
+.hy-header {
+  position: fixed;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 60;
+  padding: 1.5rem 2.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: rgba(250, 250, 250, 0.94);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.9s ease 0.85s, transform 0.9s ease 0.85s;
+}
+
+body.hy-site-ready .hy-header {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hy-logo {
+  display: flex;
+  align-items: center;
+  gap: 1.15rem;
+  text-decoration: none;
+  color: var(--color-slate);
+  flex-shrink: 0;
+}
+
+.hy-logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.hy-logo-title {
+  font-family: var(--font-logo);
+  font-weight: 400;
+  font-size: 2.85rem;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  color: var(--color-slate);
+}
+
+.hy-logo-sub {
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--color-sand);
+  margin-top: 5px;
+}
+
+.hy-nav {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  margin-left: auto;
+}
+
+.hy-nav a {
+  text-decoration: none;
+  color: var(--color-slate);
+  font-family: var(--font-sans);
+  font-size: 18.5px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.hy-nav a:hover {
+  color: var(--color-sand);
+}
+
+.hy-burger-btn {
+  display: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  background-color: var(--color-sand);
+  border: none;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+}
+
+.hy-burger-line {
+  width: 22px;
+  height: 1.5px;
+  background-color: var(--color-slate);
+  transition: transform 0.3s ease;
+}
+
+.hy-burger-btn.is-active .hy-burger-line:first-child {
+  transform: translateY(3.75px) rotate(45deg);
+}
+
+.hy-burger-btn.is-active .hy-burger-line:last-child {
+  transform: translateY(-3.75px) rotate(-45deg);
+}
+
+.hy-mobile-drawer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background-color: var(--color-paper);
+  background-image: radial-gradient(rgba(38, 67, 80, 0.045) 1px, transparent 0);
+  background-size: 22px 22px;
+  padding: 7.5rem 1.75rem 3rem 1.75rem;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-12px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  overflow-y: auto;
+}
+
+.hy-drawer-label {
+  font-size: 12px;
+  color: var(--color-slate-muted);
+  margin-bottom: 1rem;
+}
+
+.hy-drawer-links,
+.hy-drawer-social {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.hy-drawer-links a {
+  font-family: var(--font-serif);
+  font-size: 2.6rem;
+  line-height: 1.1;
+  color: var(--color-slate);
+  text-decoration: none;
+}
+
+.hy-drawer-social a {
+  font-family: var(--font-serif);
+  font-size: 2.1rem;
+  line-height: 1.15;
+  color: var(--color-slate);
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .hy-header {
+    padding: 1rem 1.25rem;
+  }
+  .hy-logo-title {
+    font-size: 2rem;
+  }
+  .hy-logo svg {
+    width: 46px;
+    height: 46px;
+  }
+  .hy-nav {
+    display: none;
+  }
+  .hy-burger-btn {
+    display: flex;
+  }
+  .hy-mobile-drawer.is-open {
+    display: block;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   02. HERO MONUMENTAL
+========================================================= */
+.hy-hero {
+  position: relative;
+  min-height: 92vh;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 5rem 0 !important;
+  border-bottom: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.hy-word-line {
+  font-family: var(--font-serif);
+  font-weight: 300 !important;
+  font-size: clamp(5.2rem, 18.5vw, 18rem);
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--color-slate);
+  margin: 0;
+  user-select: none;
+}
+
+.hy-top-row {
+  position: relative;
+  z-index: 20;
+  display: inline-block;
+  padding-left: 3rem;
+  margin-top: 1rem;
+}
+
+.hy-seal-giant {
+  position: absolute;
+  top: -1.5rem;
+  right: -19.5rem;
+  width: 450px;
+  height: 450px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+}
+
+@keyframes slow-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.hy-seal-giant svg,
+.seal-spin {
+  width: 100%;
+  height: 100%;
+  animation: slow-spin 38s linear infinite;
+  color: rgba(38, 67, 80, 0.22);
+}
+
+.hy-seal-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  letter-spacing: 0.2em;
+  line-height: 1.75;
+  text-transform: uppercase;
+  color: var(--color-slate);
+  font-weight: 500;
+  padding: 0 4rem;
+}
+
+/* Fila inferior */
+.hy-bottom-row {
+  position: relative;
+  width: 100%;
+  margin-top: 0;
+}
+
+/* Foto: Pegada al borde izquierdo */
+.hy-photo-box {
+  position: absolute;
+  left: 0;
+  top: 4.8rem;
+  width: 48vw;
+  max-width: 680px;
+  z-index: 10;
+  margin: 0;
+  padding: 0;
+}
+
+.hy-photo-frame {
+  width: 100%;
+  height: 520px;
+  overflow: hidden;
+  background-color: var(--color-paper-alt);
+}
+
+.hy-photo-enter {
+  opacity: 0;
+  transform: translateY(160px) rotate(-12deg);
+}
+
+.hy-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+/* ESPACIO */
+.hy-overlap-text {
+  position: relative;
+  z-index: 20;
+  margin-left: 17.5vw;
+  padding-right: 3.5rem;
+}
+
+.hy-subline-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(3.2rem, 8.5vw, 7.6rem);
+  line-height: 0.88;
+  color: var(--color-sand);
+  margin: 0.5rem 0 0 10%;
+}
+
+.hy-hero-copy {
+  margin-top: 3rem;
+  margin-left: auto;
+  margin-right: 0;
+  max-width: 460px;
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .hy-hero {
+    padding: 6.5rem 1.25rem 3.5rem 1.25rem !important;
+    min-height: auto;
+  }
+  .hy-word-line {
+    font-size: 21vw;
+    line-height: 0.88;
+  }
+  .hy-top-row {
+    padding-left: 0;
+    display: block;
+  }
+  .hy-seal-giant {
+    position: absolute;
+    top: 4.5rem;
+    right: -1rem;
+    width: 220px;
+    height: 220px;
+    margin: 0;
+  }
+  .hy-seal-text {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    padding: 0;
+  }
+  .hy-bottom-row {
+    display: flex;
+    flex-direction: column;
+    margin-top: 0;
+  }
+  .hy-photo-box {
+    position: relative;
+    top: 0;
+    order: 2;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 2rem;
+  }
+  .hy-photo-frame {
+    height: 380px;
+  }
+  .hy-overlap-text {
+    order: 1;
+    margin-left: 0;
+    padding-right: 0;
+    width: 100%;
+  }
+  .hy-overlap-text .hy-word-line {
+    text-align: center;
+    padding-left: 10%;
+  }
+  .hy-subline-italic {
+    font-size: 16vw;
+    text-align: right;
+    margin: 0.1rem 0 0 0;
+    font-style: normal;
+    text-transform: uppercase;
+    color: var(--color-slate);
+  }
+  .hy-hero-copy {
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 1.75rem;
+  }
+}
+
+/* =========================================================
+   03. CARRUSEL FOTOGRÁFICO Y BOTONES
+========================================================= */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hy-pillar-card {
+  width: 340px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 768px) {
+  .hy-pillar-card {
+    width: 82vw;
+  }
+}
+
+.hy-pillar-img {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  overflow: hidden;
+  background-color: var(--color-paper-alt);
+  margin-bottom: 1.25rem;
+}
+
+.hy-pillar-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease;
+}
+
+.hy-pillar-card:hover .hy-pillar-img img {
+  transform: scale(1.04);
+}
+
+.hy-pillar-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.btn-slate-solid {
+  display: inline-block;
+  padding: 0.95rem 1.8rem;
+  background-color: var(--color-sand);
+  color: var(--color-paper);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  border-radius: 6px;
+  text-decoration: none;
+  text-align: center;
+  transition: background-color 0.3s ease;
+}
+
+.btn-slate-solid:hover {
+  background-color: var(--color-slate);
+}
+
+.btn-slate-outline {
+  display: inline-block;
+  padding: 0.95rem 1.8rem;
+  background-color: var(--color-paper-alt);
+  color: var(--color-slate);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  border-radius: 6px;
+  text-decoration: none;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.btn-slate-outline:hover {
+  background-color: var(--color-slate);
+  color: var(--color-paper);
+}
+
+/* =========================================================
+   04. CINEMÁTICA HERO (PRECARGA 3D) + FÍSICA DE ARRASTRE
+========================================================= */
+
+
+/* Máscara de recorte que esconde la palabra hasta que sube */
+.hy-line-mask {
+  overflow: hidden;
+  display: block;
+  line-height: 1.1;
+}
+
+.hy-reveal-item .hy-char {
+  display: inline-block;
+  visibility: hidden;
+}
+
+/* Los demás elementos entran después de armarse el texto */
+.hy-fade-late {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+body.hy-site-ready .hy-fade-late {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: 0.8s;
+}
