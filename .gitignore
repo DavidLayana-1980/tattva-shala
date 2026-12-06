@@ -3,3 +3,12 @@ node_modules/
 Thumbs.db
 *.log
 .envnode_modules/
+
+# Archivos basura del sistema / accesos directos
+*.lnk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Estado interno de FTP Deploy
+.ftp-deploy-sync-state.json
