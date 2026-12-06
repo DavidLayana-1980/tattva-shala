@@ -24,6 +24,17 @@ body {
   font-family: var(--font-body);
 }
 
+/* Evitar que la barra de administración de WordPress tape el header fijo */
+body.admin-bar #site-header {
+  top: 32px;
+}
+
+@media (max-width: 782px) {
+  body.admin-bar #site-header {
+    top: 46px;
+  }
+}
+
 .font-logo {
   font-family: var(--font-logo);
 }
@@ -79,6 +90,10 @@ body {
   font-size: 2rem;
 }
 
+.tattva-prose h3 {
+  font-size: 1.5rem;
+}
+
 .tattva-prose blockquote {
   margin: 2.75rem 0;
   padding: 1.75rem 0;
@@ -89,6 +104,26 @@ body {
   font-size: 1.65rem;
   line-height: 1.35;
   color: var(--tattva-charcoal);
+}
+
+/* Fotografías externas HD a ancho completo estilo revista */
+.tattva-prose .tattva-editorial-figure {
+  margin: 3rem 0;
+}
+
+.tattva-prose .tattva-editorial-figure img {
+  width: 100%;
+  height: auto;
+  display: block;
+  background-color: var(--tattva-parchment);
+}
+
+.tattva-prose .tattva-editorial-figure figcaption {
+  margin-top: 0.75rem;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 0.8125rem;
+  color: var(--tattva-slate);
 }
 
 /* Bloques anchos y videos fluidos de Gutenberg */
@@ -123,6 +158,43 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Estilizado minimalista para wp_login_form en page-redactar.php */
+.tattva-login-form p {
+  margin-bottom: 1rem;
+}
+
+.tattva-login-form label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--tattva-slate);
+  margin-bottom: 0.35rem;
+}
+
+.tattva-login-form input[type="text"],
+.tattva-login-form input[type="password"] {
+  width: 100%;
+  background: var(--tattva-linen);
+  border: 1px solid var(--tattva-hairline);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.875rem;
+  color: var(--tattva-charcoal);
+}
+
+.tattva-login-form input[type="submit"] {
+  width: 100%;
+  background: var(--tattva-charcoal);
+  color: var(--tattva-linen);
+  padding: 0.75rem 1.25rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 0;
+}
+
+.tattva-login-form input[type="submit"]:hover {
+  background: var(--tattva-clay);
 }
 
 .no-scrollbar::-webkit-scrollbar {

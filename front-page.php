@@ -4,7 +4,7 @@
  * Front Page Template — Tattva Shala
  * Integra: Hero Cinemagráfico, Propuesta de Sede, Selector Interactivo de Disciplinas,
  * Módulos de Instructor Itinerante con Cupos, Carrusel Arrastrable de 5 Pilares (GSAP Draggable),
- * Biblioteca Shala (Fuentes Clásicas + Obra Propia) y Bitácora Editorial Gráfica.
+ * Biblioteca Shala Dinámica (CPT libro_fuente con PDFs externos) y Bitácora Editorial HD externa.
  *
  * @package Tattva_Shala
  */
@@ -15,8 +15,12 @@ if (! defined('ABSPATH')) {
 
 get_header();
 
+$img_base        = get_template_directory_uri() . '/assets/images/';
 $hero_video_url  = get_theme_mod('tattva_hero_video_url', '');
-$hero_poster_url = get_theme_mod('tattva_hero_poster_url', get_template_directory_uri() . '/assets/images/hero-shala.jpg');
+$hero_poster_url = get_theme_mod('tattva_hero_poster_url', '');
+if (empty($hero_poster_url)) {
+    $hero_poster_url = $img_base . 'hero-shala.jpg';
+}
 
 $spots_available = (int) get_theme_mod('tattva_retreat_spots_available', 3);
 $spots_total     = max(1, (int) get_theme_mod('tattva_retreat_spots_total', 14));
@@ -34,6 +38,8 @@ $practices = array(
         'biomech'    => 'Control escapular en transiciones, bandhas sin rigidez diafragmática y distribución de carga en muñecas y columna.',
         'structure'  => 'Serie Primaria y transiciones a Intermedia',
         'schedule'   => 'Lun a Vie · 06:00 – 09:00 · Sede Guayaquil',
+        'image'      => $img_base . 'practica-biomecanica.jpg',
+        'caption'    => 'Fig. 2 — Enraizamiento palmar y alineación metatarsiana en Mysore.',
         'cta'        => 'Reservar semana de Mysore',
         'wa_message' => 'Hola David, deseo información para iniciar práctica de Ashtanga en Tattva Shala Guayaquil.',
     ),
@@ -47,6 +53,8 @@ $practices = array(
         'biomech'    => 'Diferenciación entre movilidad pasiva y control activo en cadera, rotación torácica y estabilidad cervical.',
         'structure'  => 'Śodhana, Āsana sostenido y Śavāsana largo',
         'schedule'   => 'Mar y Jue · 18:30 · Sáb · 08:30 · Sede Guayaquil',
+        'image'      => $img_base . 'sede-guayaquil.jpg',
+        'caption'    => 'Fig. 3 — Sala principal preparada con bloques de corcho y mantas de algodón.',
         'cta'        => 'Consultar cupo Hatha',
         'wa_message' => 'Hola David, me gustaría reservar un lugar en Hatha Clásico en Guayaquil.',
     ),
@@ -60,6 +68,8 @@ $practices = array(
         'biomech'    => 'Compresión y descompresión articular controlada y alineación axial en extensiones.',
         'structure'  => 'Serie fija 26+2 con corrección técnica verbal',
         'schedule'   => 'Lun, Mié y Vie · 17:30 · Sede Guayaquil',
+        'image'      => $img_base . 'hero-shala.jpg',
+        'caption'    => 'Fig. 4 — Práctica vespertina con enfoque en precisión postural y resistencia.',
         'cta'        => 'Reservar sesión 26+2',
         'wa_message' => 'Hola David, deseo consultar horarios para la serie Bikram 26+2.',
     ),
@@ -68,11 +78,13 @@ $practices = array(
         'label'      => 'Pranayama',
         'sanskrit'   => 'Prāṇāyāma & Vipassanā',
         'title'      => 'Pranayama y Quietud Vipassana',
-        'subtitle'   => 'Arquitectura del aliento, retenciones seguras y observación ecuanime.',
+        'subtitle'   => 'Arquitectura del aliento, retenciones seguras y observación ecuánime.',
         'desc'       => 'Sesiones dedicadas a la mecánica respiratoria clásica seguidas de meditación silenciosa en la tradición Vipassana.',
         'biomech'    => 'Excursión diafragmática tridimensional y regulación del tono vagal mediante exhalaciones prolongadas.',
         'structure'  => '30 min Prāṇāyāma · 30 min Vipassana en silencio',
         'schedule'   => 'Mié y Sáb · 07:00 · Presencial y Online',
+        'image'      => $img_base . 'biblioteca-textos.jpg',
+        'caption'    => 'Fig. 5 — Textos de estudio y cuaderno de observaciones sobre Kumbhaka.',
         'cta'        => 'Unirme al ciclo de Pranayama',
         'wa_message' => 'Hola David, quiero información sobre Pranayama y Vipassana.',
     ),
@@ -86,6 +98,8 @@ $practices = array(
         'biomech'    => 'Desmontaje de hábitos compensatorios acumulados a través de 5 a 14 días de continuidad.',
         'structure'  => 'Mysore matinal, taller técnico y estudio de Sūtras',
         'schedule'   => 'Calendario anual · Perú, Ecuador e India',
+        'image'      => $img_base . 'valle-sagrado.jpg',
+        'caption'    => 'Fig. 6 — Valle Sagrado, Perú. Pabellón de adobe para la inmersión andina.',
         'cta'        => 'Solicitar dossier de rutas',
         'wa_message' => 'Hola David, deseo recibir el dossier de próximas inmersiones itinerantes.',
     ),
@@ -99,6 +113,8 @@ $practices = array(
         'biomech'    => 'Evaluación articular completa y adaptación terapéutica de la secuencia.',
         'structure'  => 'Evaluación inicial + plan escrito de 4 semanas',
         'schedule'   => 'Agenda directa · 4 horarios semanales',
+        'image'      => $img_base . 'cronicas-india.jpg',
+        'caption'    => 'Fig. 7 — La transmisión directa exige escucha técnica y adaptación real.',
         'cta'        => 'Agendar evaluación 1 a 1',
         'wa_message' => 'Hola David, quisiera agendar una clase privada / evaluación biomecánica.',
     ),
@@ -110,6 +126,50 @@ $pillars = array(
     array('03', 'विवेक', 'Viveka', 'Discernimiento técnico', 'Comprender la diferencia entre un límite óseo, una restricción muscular y un hábito mental repetido.', 'Yoga Sūtra II.26'),
     array('04', 'स्थिर सुख', 'Sthira & Sukha', 'Firmeza y espacio', 'La postura nace en el punto exacto donde coexisten integridad estructural y quietud libre de tensión reactiva.', 'Yoga Sūtra II.46'),
     array('05', 'यात्रा', 'Yātrā', 'La práctica en camino', 'Tanto en Guayaquil como en los Andes o la India, el viaje depura la atención hasta volver a lo esencial.', 'Tradición Itinerante'),
+);
+
+// Consultas dinámicas para los dos estantes del CPT libro_fuente.
+$estante_clasicos = new WP_Query(
+    array(
+        'post_type'      => 'libro_fuente',
+        'post_status'    => 'publish',
+        'posts_per_page' => 12,
+        'orderby'        => array(
+            'menu_order' => 'ASC',
+            'date'       => 'ASC',
+        ),
+        'meta_query'     => array(
+            'relation' => 'OR',
+            array(
+                'key'     => '_tattva_book_shelf',
+                'value'   => 'clasicos',
+                'compare' => '=',
+            ),
+            array(
+                'key'     => '_tattva_book_shelf',
+                'compare' => 'NOT EXISTS',
+            ),
+        ),
+    )
+);
+
+$estante_obra_propia = new WP_Query(
+    array(
+        'post_type'      => 'libro_fuente',
+        'post_status'    => 'publish',
+        'posts_per_page' => 12,
+        'orderby'        => array(
+            'menu_order' => 'ASC',
+            'date'       => 'ASC',
+        ),
+        'meta_query'     => array(
+            array(
+                'key'     => '_tattva_book_shelf',
+                'value'   => 'obra-propia',
+                'compare' => '=',
+            ),
+        ),
+    )
 );
 ?>
 
@@ -192,7 +252,7 @@ $pillars = array(
 
                 <figure class="lg:col-span-6 flex flex-col reveal-section">
                     <div class="flex-1 overflow-hidden bg-[#EBE6DC] min-h-[340px]">
-                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/sede-guayaquil.jpg'); ?>" alt="Interior de Tattva Shala Guayaquil" loading="lazy" class="w-full h-full object-cover">
+                        <img src="<?php echo esc_url($img_base . 'sede-guayaquil.jpg'); ?>" alt="Interior de Tattva Shala Guayaquil" loading="lazy" class="w-full h-full object-cover">
                     </div>
                     <figcaption class="mt-3 text-xs font-editorial italic text-[#526670]">
                         Fig. 1 — Sede permanente, Guayaquil. Materiales nobles y luz natural.
@@ -231,32 +291,45 @@ $pillars = array(
                     <div
                         role="tabpanel"
                         data-practice-panel="<?php echo esc_attr($item['id']); ?>"
-                        class="<?php echo 0 === $index ? '' : 'hidden'; ?> bg-[#F4F1EA] border border-hairline p-7 md:p-10">
-                        <p class="font-editorial italic text-sm text-[#B8865B]"><?php echo esc_html($item['sanskrit']); ?></p>
-                        <h3 class="mt-2 font-editorial text-3xl md:text-4xl text-[#1C2226]"><?php echo esc_html($item['title']); ?></h3>
-                        <p class="mt-2 font-editorial italic text-lg text-[#526670]"><?php echo esc_html($item['subtitle']); ?></p>
-                        <p class="mt-5 text-[15px] leading-[1.75] text-[#1C2226]/90 max-w-3xl"><?php echo esc_html($item['desc']); ?></p>
-
-                        <div class="mt-6 p-5 bg-[#EBE6DC] border border-hairline max-w-3xl">
-                            <p class="text-xs tracking-[0.12em] text-[#526670] mb-1">Enfoque Biomecánico</p>
-                            <p class="text-sm leading-[1.65] text-[#1C2226]"><?php echo esc_html($item['biomech']); ?></p>
-                        </div>
-
-                        <dl class="mt-6 divide-y divide-hairline border-t border-b border-hairline text-sm max-w-3xl">
-                            <div class="py-3 grid grid-cols-1 sm:grid-cols-12 gap-1">
-                                <dt class="sm:col-span-4 text-[#526670]">Estructura</dt>
-                                <dd class="sm:col-span-8 text-[#1C2226]"><?php echo esc_html($item['structure']); ?></dd>
+                        class="<?php echo 0 === $index ? '' : 'hidden'; ?> grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
+                        <figure class="lg:col-span-5 flex flex-col">
+                            <div class="flex-1 overflow-hidden bg-[#F4F1EA] min-h-[300px] lg:min-h-[420px]">
+                                <img src="<?php echo esc_url($item['image']); ?>" alt="<?php echo esc_attr($item['title']); ?>" loading="lazy" class="w-full h-full object-cover object-center">
                             </div>
-                            <div class="py-3 grid grid-cols-1 sm:grid-cols-12 gap-1">
-                                <dt class="sm:col-span-4 text-[#526670]">Horarios y Sede</dt>
-                                <dd class="sm:col-span-8 text-[#1C2226] tabular-nums"><?php echo esc_html($item['schedule']); ?></dd>
-                            </div>
-                        </dl>
+                            <figcaption class="mt-3 text-xs font-editorial italic text-[#526670]">
+                                <?php echo esc_html($item['caption']); ?>
+                            </figcaption>
+                        </figure>
 
-                        <div class="mt-8">
-                            <a href="<?php echo tattva_whatsapp_url($item['wa_message']); ?>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-6 py-3.5 bg-[#1C2226] text-[#F4F1EA] text-[13px] font-medium hover:bg-[#B8865B] transition-colors whitespace-nowrap">
-                                <?php echo esc_html($item['cta']); ?>
-                            </a>
+                        <div class="lg:col-span-7 bg-[#F4F1EA] border border-hairline p-7 md:p-10 flex flex-col justify-between">
+                            <div>
+                                <p class="font-editorial italic text-sm text-[#B8865B]"><?php echo esc_html($item['sanskrit']); ?></p>
+                                <h3 class="mt-2 font-editorial text-3xl md:text-4xl text-[#1C2226]"><?php echo esc_html($item['title']); ?></h3>
+                                <p class="mt-2 font-editorial italic text-lg text-[#526670]"><?php echo esc_html($item['subtitle']); ?></p>
+                                <p class="mt-5 text-[15px] leading-[1.75] text-[#1C2226]/90"><?php echo esc_html($item['desc']); ?></p>
+
+                                <div class="mt-6 p-5 bg-[#EBE6DC] border border-hairline">
+                                    <p class="text-xs tracking-[0.12em] text-[#526670] mb-1">Enfoque Biomecánico</p>
+                                    <p class="text-sm leading-[1.65] text-[#1C2226]"><?php echo esc_html($item['biomech']); ?></p>
+                                </div>
+
+                                <dl class="mt-6 divide-y divide-hairline border-t border-b border-hairline text-sm">
+                                    <div class="py-3 grid grid-cols-1 sm:grid-cols-12 gap-1">
+                                        <dt class="sm:col-span-4 text-[#526670]">Estructura</dt>
+                                        <dd class="sm:col-span-8 text-[#1C2226]"><?php echo esc_html($item['structure']); ?></dd>
+                                    </div>
+                                    <div class="py-3 grid grid-cols-1 sm:grid-cols-12 gap-1">
+                                        <dt class="sm:col-span-4 text-[#526670]">Horarios y Sede</dt>
+                                        <dd class="sm:col-span-8 text-[#1C2226] tabular-nums"><?php echo esc_html($item['schedule']); ?></dd>
+                                    </div>
+                                </dl>
+                            </div>
+
+                            <div class="mt-8">
+                                <a href="<?php echo tattva_whatsapp_url($item['wa_message']); ?>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-6 py-3.5 bg-[#1C2226] text-[#F4F1EA] text-[13px] font-medium hover:bg-[#B8865B] transition-colors whitespace-nowrap">
+                                    <?php echo esc_html($item['cta']); ?>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -274,7 +347,7 @@ $pillars = array(
 
             <article class="mt-12 grid grid-cols-1 lg:grid-cols-12 border border-hairline bg-[#EBE6DC] reveal-section">
                 <div class="lg:col-span-7 min-h-[320px] bg-[#1C2226] overflow-hidden">
-                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/valle-sagrado.jpg'); ?>" alt="Valle Sagrado, Perú" loading="lazy" class="w-full h-full object-cover">
+                    <img src="<?php echo esc_url($img_base . 'valle-sagrado.jpg'); ?>" alt="Valle Sagrado, Perú" loading="lazy" class="w-full h-full object-cover">
                 </div>
                 <div class="lg:col-span-5 p-7 md:p-10 flex flex-col justify-between">
                     <div>
@@ -357,7 +430,7 @@ $pillars = array(
         </div>
     </section>
 
-    <!-- E. Librería de Autor (Biblioteca Shala) -->
+    <!-- E. Librería de Autor Dinámica (CPT libro_fuente + PDFs Externos) -->
     <section id="biblioteca" class="bg-[#F4F1EA] border-b border-hairline">
         <div class="max-w-[1280px] mx-auto px-6 md:px-10 py-20 md:py-28">
             <div class="pb-12 border-b border-hairline">
@@ -365,61 +438,133 @@ $pillars = array(
                 <h2 class="font-editorial font-normal text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.08] text-[#1C2226]">Librería de Autor y Fuentes Clásicas</h2>
             </div>
 
+            <!-- Estante I: Fuentes Clásicas -->
             <div class="mt-14">
                 <h3 class="font-editorial text-2xl text-[#1C2226] pb-4 border-b border-hairline">Estante I · Fuentes Clásicas y Biomecánica</h3>
                 <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <article class="bg-[#EBE6DC] border border-hairline p-6">
-                        <p class="text-xs text-[#526670] tabular-nums">FC · 01</p>
-                        <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Yoga Sūtras de Patañjali</h4>
-                        <p class="mt-2 text-xs text-[#526670]">Patañjali · Comentario de Vyāsa</p>
-                    </article>
-                    <article class="bg-[#EBE6DC] border border-hairline p-6">
-                        <p class="text-xs text-[#526670] tabular-nums">FC · 02</p>
-                        <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Haṭha Yoga Pradīpikā</h4>
-                        <p class="mt-2 text-xs text-[#526670]">Svātmārāma · Edición bilingüe</p>
-                    </article>
-                    <article class="bg-[#EBE6DC] border border-hairline p-6">
-                        <p class="text-xs text-[#526670] tabular-nums">FC · 03</p>
-                        <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Bhagavad Gītā</h4>
-                        <p class="mt-2 text-xs text-[#526670]">Tradición Vedānta · Lectura permanente</p>
-                    </article>
-                    <article class="bg-[#EBE6DC] border border-hairline p-6">
-                        <p class="text-xs text-[#526670] tabular-nums">FC · 04</p>
-                        <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Anatomía &amp; Biomecánica</h4>
-                        <p class="mt-2 text-xs text-[#526670]">Fisiología articular aplicada a āsana</p>
-                    </article>
+                    <?php if ($estante_clasicos->have_posts()) : ?>
+                        <?php
+                        while ($estante_clasicos->have_posts()) :
+                            $estante_clasicos->the_post();
+                            $code    = get_post_meta(get_the_ID(), '_tattva_book_code', true) ?: 'FC';
+                            $author  = get_post_meta(get_the_ID(), '_tattva_book_author', true);
+                            $status  = get_post_meta(get_the_ID(), '_tattva_book_status', true);
+                            $pdf_url = tattva_normalize_external_pdf_url(get_post_meta(get_the_ID(), '_tattva_book_pdf_url', true));
+                        ?>
+                            <article class="bg-[#EBE6DC] border border-hairline p-6 flex flex-col justify-between transition-colors hover:border-[#1C2226]/35">
+                                <div>
+                                    <p class="text-xs text-[#526670] tabular-nums"><?php echo esc_html($code); ?></p>
+                                    <h4 class="mt-3 font-editorial text-2xl text-[#1C2226] leading-snug"><?php the_title(); ?></h4>
+                                    <?php if (! empty($author)) : ?>
+                                        <p class="mt-2 text-xs text-[#526670]"><?php echo esc_html($author); ?></p>
+                                    <?php endif; ?>
+                                    <?php if (has_excerpt()) : ?>
+                                        <p class="mt-3 text-xs leading-[1.65] text-[#526670]"><?php echo esc_html(get_the_excerpt()); ?></p>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="mt-6 pt-4 border-t border-hairline flex items-center justify-between gap-2 text-xs">
+                                    <?php if (! empty($pdf_url)) : ?>
+                                        <a href="<?php echo esc_url($pdf_url); ?>" target="_blank" rel="noopener noreferrer" class="font-medium text-[#1C2226] hover:text-[#B8865B] transition-colors">
+                                            <?php esc_html_e('Consultar PDF ↗', 'tattva-shala'); ?>
+                                        </a>
+                                    <?php else : ?>
+                                        <span class="text-[#526670]"><?php echo esc_html($status ?: 'Referencia en sede'); ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            </article>
+                        <?php endwhile; ?>
+                        <?php wp_reset_postdata(); ?>
+                    <?php else : ?>
+                        <!-- Respaldo editorial inicial hasta que añadas libros en Biblioteca Shala -->
+                        <article class="bg-[#EBE6DC] border border-hairline p-6">
+                            <p class="text-xs text-[#526670] tabular-nums">FC · 01</p>
+                            <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Yoga Sūtras de Patañjali</h4>
+                            <p class="mt-2 text-xs text-[#526670]">Patañjali · Comentario de Vyāsa</p>
+                        </article>
+                        <article class="bg-[#EBE6DC] border border-hairline p-6">
+                            <p class="text-xs text-[#526670] tabular-nums">FC · 02</p>
+                            <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Haṭha Yoga Pradīpikā</h4>
+                            <p class="mt-2 text-xs text-[#526670]">Svātmārāma · Edición bilingüe</p>
+                        </article>
+                        <article class="bg-[#EBE6DC] border border-hairline p-6">
+                            <p class="text-xs text-[#526670] tabular-nums">FC · 03</p>
+                            <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Bhagavad Gītā</h4>
+                            <p class="mt-2 text-xs text-[#526670]">Tradición Vedānta · Lectura permanente</p>
+                        </article>
+                        <article class="bg-[#EBE6DC] border border-hairline p-6">
+                            <p class="text-xs text-[#526670] tabular-nums">FC · 04</p>
+                            <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Anatomía &amp; Biomecánica</h4>
+                            <p class="mt-2 text-xs text-[#526670]">Fisiología articular aplicada a āsana</p>
+                        </article>
+                    <?php endif; ?>
                 </div>
             </div>
 
+            <!-- Estante II: Obra Propia (David Layana) -->
             <div class="mt-16">
                 <h3 class="font-editorial text-2xl text-[#1C2226] pb-4 border-b border-hairline">Estante II · Obra Propia (David Layana)</h3>
                 <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <article class="bg-[#EBE6DC] border border-hairline p-6">
-                        <p class="text-xs text-[#B8865B] tabular-nums">OP · 01</p>
-                        <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Cuadernos de Biomecánica en Ashtanga</h4>
-                        <p class="mt-2 text-xs text-[#526670]">David Layana · Monografía técnica</p>
-                    </article>
-                    <article class="bg-[#EBE6DC] border border-hairline p-6">
-                        <p class="text-xs text-[#B8865B] tabular-nums">OP · 02</p>
-                        <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">De Guayaquil a Mysore</h4>
-                        <p class="mt-2 text-xs text-[#526670]">David Layana · Diarios de práctica</p>
-                    </article>
-                    <article class="bg-[#EBE6DC] border border-hairline p-6">
-                        <p class="text-xs text-[#B8865B] tabular-nums">OP · 03</p>
-                        <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Silencio y Estructura: Vipassana</h4>
-                        <p class="mt-2 text-xs text-[#526670]">David Layana · En edición</p>
-                    </article>
-                    <article class="bg-[#EBE6DC] border border-hairline p-6">
-                        <p class="text-xs text-[#B8865B] tabular-nums">OP · 04</p>
-                        <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Mecánica del Aliento</h4>
-                        <p class="mt-2 text-xs text-[#526670]">David Layana · Cuaderno de Prāṇāyāma</p>
-                    </article>
+                    <?php if ($estante_obra_propia->have_posts()) : ?>
+                        <?php
+                        while ($estante_obra_propia->have_posts()) :
+                            $estante_obra_propia->the_post();
+                            $code    = get_post_meta(get_the_ID(), '_tattva_book_code', true) ?: 'OP';
+                            $author  = get_post_meta(get_the_ID(), '_tattva_book_author', true) ?: 'David Layana';
+                            $status  = get_post_meta(get_the_ID(), '_tattva_book_status', true);
+                            $pdf_url = tattva_normalize_external_pdf_url(get_post_meta(get_the_ID(), '_tattva_book_pdf_url', true));
+                        ?>
+                            <article class="bg-[#EBE6DC] border border-hairline p-6 flex flex-col justify-between transition-colors hover:border-[#1C2226]/35">
+                                <div>
+                                    <p class="text-xs text-[#B8865B] tabular-nums"><?php echo esc_html($code); ?></p>
+                                    <h4 class="mt-3 font-editorial text-2xl text-[#1C2226] leading-snug"><?php the_title(); ?></h4>
+                                    <p class="mt-2 text-xs text-[#526670]"><?php echo esc_html($author); ?></p>
+                                    <?php if (has_excerpt()) : ?>
+                                        <p class="mt-3 text-xs leading-[1.65] text-[#526670]"><?php echo esc_html(get_the_excerpt()); ?></p>
+                                    <?php endif; ?>
+                                </div>
+
+                                <div class="mt-6 pt-4 border-t border-hairline flex items-center justify-between gap-2 text-xs">
+                                    <?php if (! empty($pdf_url)) : ?>
+                                        <a href="<?php echo esc_url($pdf_url); ?>" target="_blank" rel="noopener noreferrer" class="font-medium text-[#1C2226] hover:text-[#B8865B] transition-colors">
+                                            <?php esc_html_e('Leer PDF de autor ↗', 'tattva-shala'); ?>
+                                        </a>
+                                    <?php else : ?>
+                                        <span class="text-[#526670]"><?php echo esc_html($status ?: 'Edición de estudio'); ?></span>
+                                    <?php endif; ?>
+                                </div>
+                            </article>
+                        <?php endwhile; ?>
+                        <?php wp_reset_postdata(); ?>
+                    <?php else : ?>
+                        <!-- Respaldo editorial inicial hasta que añadas títulos propios -->
+                        <article class="bg-[#EBE6DC] border border-hairline p-6">
+                            <p class="text-xs text-[#B8865B] tabular-nums">OP · 01</p>
+                            <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Cuadernos de Biomecánica en Ashtanga</h4>
+                            <p class="mt-2 text-xs text-[#526670]">David Layana · Monografía técnica</p>
+                        </article>
+                        <article class="bg-[#EBE6DC] border border-hairline p-6">
+                            <p class="text-xs text-[#B8865B] tabular-nums">OP · 02</p>
+                            <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">De Guayaquil a Mysore</h4>
+                            <p class="mt-2 text-xs text-[#526670]">David Layana · Diarios de práctica</p>
+                        </article>
+                        <article class="bg-[#EBE6DC] border border-hairline p-6">
+                            <p class="text-xs text-[#B8865B] tabular-nums">OP · 03</p>
+                            <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Silencio y Estructura: Vipassana</h4>
+                            <p class="mt-2 text-xs text-[#526670]">David Layana · En edición</p>
+                        </article>
+                        <article class="bg-[#EBE6DC] border border-hairline p-6">
+                            <p class="text-xs text-[#B8865B] tabular-nums">OP · 04</p>
+                            <h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Mecánica del Aliento</h4>
+                            <p class="mt-2 text-xs text-[#526670]">David Layana · Cuaderno de Prāṇāyāma</p>
+                        </article>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- F. Bitácora Editorial Gráfica (Práctica vs. Viajes) -->
+    <!-- F. Bitácora Editorial Gráfica (Práctica vs. Viajes — Portadas HD Externas) -->
     <section id="bitacora" class="bg-[#EBE6DC]" data-journal-section>
         <div class="max-w-[1280px] mx-auto px-6 md:px-10 py-20 md:py-28">
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-10 border-b border-hairline">
@@ -453,12 +598,20 @@ $pillars = array(
                         $cats      = get_the_category();
                         $cat_slugs = implode(' ', wp_list_pluck($cats, 'slug'));
                         $cat_name  = ! empty($cats) ? $cats[0]->name : __('Bitácora', 'tattva-shala');
+                        $cover_url = tattva_get_post_cover_url(get_the_ID(), 'tattva-editorial-card');
+                        if (empty($cover_url)) {
+                            $cover_url = $img_base . 'cronicas-india.jpg';
+                        }
                     ?>
                         <article data-journal-card data-categories="<?php echo esc_attr($cat_slugs); ?>" class="bg-[#F4F1EA] border border-hairline flex flex-col justify-between">
                             <a href="<?php the_permalink(); ?>" class="block overflow-hidden aspect-[4/3] bg-[#EBE6DC]">
-                                <?php if (has_post_thumbnail()) : ?>
-                                    <?php the_post_thumbnail('tattva-editorial-card', array('class' => 'w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]')); ?>
-                                <?php endif; ?>
+                                <img
+                                    src="<?php echo esc_url($cover_url); ?>"
+                                    alt="<?php the_title_attribute(); ?>"
+                                    loading="lazy"
+                                    decoding="async"
+                                    referrerpolicy="no-referrer"
+                                    class="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]">
                             </a>
                             <div class="p-7 flex-1 flex flex-col justify-between">
                                 <div>

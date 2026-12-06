@@ -2,16 +2,19 @@
 
 /**
  * Tattva Shala Theme Functions and Definitions
+ * Incluye: Cache-busting con filemtime(), Customizer, CPT libro_fuente con Meta Boxes nativos,
+ * soporte de fotografías HD y PDFs externos (Google Drive / jsDelivr / Internet Archive),
+ * y manejadores privados para el Estudio de Redacción estilo Substack (page-redactar.php).
  *
  * @package Tattva_Shala
- * @version 2.1.0
+ * @version 2.2.0
  */
 
 if (! defined('ABSPATH')) {
     exit;
 }
 
-define('TATTVA_VERSION', '2.1.0');
+define('TATTVA_VERSION', '2.2.0');
 
 /**
  * 1. Configuración base del tema y soportes de WordPress.
@@ -38,7 +41,6 @@ function tattva_shala_setup()
         )
     );
 
-    // Tamaños de imagen optimizados para la Bitácora estilo Cereal/Kinfolk.
     add_image_size('tattva-hero', 1920, 1080, true);
     add_image_size('tattva-editorial-wide', 1600, 960, true);
     add_image_size('tattva-editorial-card', 960, 720, true);
@@ -54,7 +56,6 @@ add_action('after_setup_theme', 'tattva_shala_setup');
 
 /**
  * Helper de Cache-Busting dinámico basado en filemtime().
- * Garantiza que el parámetro ?ver= cambie automáticamente en cada despliegue FTP.
  *
  * @param string $relative_path Ruta relativa desde la raíz del tema.
  * @return string
@@ -73,7 +74,6 @@ function tattva_asset_version($relative_path)
  */
 function tattva_shala_scripts()
 {
-    // Tipografías oficiales: Italiana, Cormorant Garamond, Plus Jakarta Sans, Noto Serif Devanagari.
     wp_enqueue_style(
         'tattva-google-fonts',
         'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Italiana&family=Noto+Serif+Devanagari:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap',
@@ -81,8 +81,6 @@ function tattva_shala_scripts()
         null
     );
 
-    // Hoja principal compilada por Tailwind CLI en GitHub Actions (assets/css/main.css).
-    // Usa filemtime() para invalidar automáticamente caché de navegador, LiteSpeed y CDN.
     $main_css_rel  = 'assets/css/main.css';
     $main_css_path = get_template_directory() . '/' . $main_css_rel;
 
@@ -94,7 +92,6 @@ function tattva_shala_scripts()
             tattva_asset_version($main_css_rel)
         );
     } else {
-        // Respaldo editorial si aún no se ha ejecutado build:css en entorno local.
         wp_enqueue_style(
             'tattva-theme-fallback',
             get_template_directory_uri() . '/assets/css/tattva-theme.css',
@@ -103,7 +100,6 @@ function tattva_shala_scripts()
         );
     }
 
-    // GSAP Core + ScrollTrigger + Draggable con carga diferida (defer) para SEO y Core Web Vitals.
     wp_enqueue_script(
         'gsap-core',
         'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js',
@@ -166,6 +162,17 @@ remove_action('wp_print_styles', 'print_emoji_styles');
 remove_action('wp_head', 'wp_generator');
 
 /**
+ * Evitar indexación en buscadores de la página privada de redacción.
+ */
+function tattva_noindex_studio_page()
+{
+    if (is_page_template('page-redactar.php')) {
+        echo '<meta name="robots" content="noindex, nofollow">' . "\n";
+    }
+}
+add_action('wp_head', 'tattva_noindex_studio_page', 1);
+
+/**
  * 4. Customizer: Hero Video, WhatsApp de la Shala y Cupos en Tiempo Real.
  */
 function tattva_customize_register($wp_customize)
@@ -206,7 +213,7 @@ function tattva_customize_register($wp_customize)
         'tattva_hero_video_url',
         array(
             'label'       => __('URL del Video MP4 para el Hero Cinemagráfico', 'tattva-shala'),
-            'description' => __('Sube un archivo .mp4 optimizado (< 8MB) a Medios y pega su URL aquí.', 'tattva-shala'),
+            'description' => __('Acepta enlaces externos directos (CDN / jsDelivr / Vimeo directo) o Medios.', 'tattva-shala'),
             'section'     => 'tattva_shala_settings',
             'type'        => 'url',
         )
@@ -310,7 +317,627 @@ function tattva_register_default_journal_categories()
 add_action('after_switch_theme', 'tattva_register_default_journal_categories');
 
 /**
- * 6. Helpers seguros de plantilla.
+ * =========================================================================
+ * 6. CUSTOM POST TYPE: libro_fuente (Estante Dinámico sin Plugins)
+ * =========================================================================
+ */
+function tattva_register_libro_fuente_cpt()
+{
+    $labels = array(
+        'name'               => __('Biblioteca Shala', 'tattva-shala'),
+        'singular_name'      => __('Libro / Fuente', 'tattva-shala'),
+        'menu_name'          => __('Biblioteca Shala', 'tattva-shala'),
+        'add_new'            => __('Añadir Libro', 'tattva-shala'),
+        'add_new_item'       => __('Añadir nuevo libro al estante', 'tattva-shala'),
+        'edit_item'          => __('Editar libro', 'tattva-shala'),
+        'new_item'           => __('Nuevo libro', 'tattva-shala'),
+        'view_item'          => __('Ver libro', 'tattva-shala'),
+        'search_items'       => __('Buscar en biblioteca', 'tattva-shala'),
+        'not_found'          => __('No hay libros cargados aún.', 'tattva-shala'),
+        'not_found_in_trash' => __('No hay libros en la papelera.', 'tattva-shala'),
+    );
+
+    register_post_type(
+        'libro_fuente',
+        array(
+            'labels'              => $labels,
+            'public'              => false,
+            'publicly_queryable'  => false,
+            'show_ui'             => true,
+            'show_in_menu'        => true,
+            'show_in_rest'        => true,
+            'menu_position'       => 6,
+            'menu_icon'           => 'dashicons-book-alt',
+            'supports'            => array('title', 'excerpt', 'page-attributes'),
+            'has_archive'         => false,
+            'rewrite'             => false,
+            'exclude_from_search' => true,
+        )
+    );
+}
+add_action('init', 'tattva_register_libro_fuente_cpt');
+
+/**
+ * Meta Boxes nativos para libro_fuente y para Fotografía HD Externa en Entradas.
+ */
+function tattva_register_meta_boxes()
+{
+    add_meta_box(
+        'tattva_libro_fuente_meta',
+        __('Ficha Bibliográfica y PDF Externo (Sin saturar Hostinger)', 'tattva-shala'),
+        'tattva_render_libro_fuente_metabox',
+        'libro_fuente',
+        'normal',
+        'high'
+    );
+
+    add_meta_box(
+        'tattva_post_external_media_meta',
+        __('Fotografía Portada HD Externa y Ubicación (Bitácora)', 'tattva-shala'),
+        'tattva_render_post_external_media_metabox',
+        'post',
+        'normal',
+        'high'
+    );
+}
+add_action('add_meta_boxes', 'tattva_register_meta_boxes');
+
+function tattva_render_libro_fuente_metabox($post)
+{
+    wp_nonce_field('tattva_save_libro_fuente_meta', 'tattva_libro_fuente_nonce');
+
+    $code    = get_post_meta($post->ID, '_tattva_book_code', true);
+    $author  = get_post_meta($post->ID, '_tattva_book_author', true);
+    $shelf   = get_post_meta($post->ID, '_tattva_book_shelf', true) ?: 'clasicos';
+    $pdf_url = get_post_meta($post->ID, '_tattva_book_pdf_url', true);
+    $status  = get_post_meta($post->ID, '_tattva_book_status', true);
+?>
+    <table class="form-table" role="presentation">
+        <tr>
+            <th><label for="tattva_book_code"><?php esc_html_e('Código de catálogo', 'tattva-shala'); ?></label></th>
+            <td>
+                <input type="text" id="tattva_book_code" name="tattva_book_code" value="<?php echo esc_attr($code); ?>" class="regular-text" placeholder="FC · 01 o OP · 01">
+            </td>
+        </tr>
+        <tr>
+            <th><label for="tattva_book_author"><?php esc_html_e('Subtítulo / Autor', 'tattva-shala'); ?></label></th>
+            <td>
+                <input type="text" id="tattva_book_author" name="tattva_book_author" value="<?php echo esc_attr($author); ?>" class="regular-text" placeholder="Patañjali · Comentario de Vyāsa">
+            </td>
+        </tr>
+        <tr>
+            <th><label for="tattva_book_shelf"><?php esc_html_e('Estante / Categoría', 'tattva-shala'); ?></label></th>
+            <td>
+                <select id="tattva_book_shelf" name="tattva_book_shelf">
+                    <option value="clasicos" <?php selected($shelf, 'clasicos'); ?>>Estante I · Fuentes Clásicas y Biomecánica</option>
+                    <option value="obra-propia" <?php selected($shelf, 'obra-propia'); ?>>Estante II · Obra Propia (David Layana)</option>
+                </select>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="tattva_book_status"><?php esc_html_e('Edición o estado (opcional)', 'tattva-shala'); ?></label></th>
+            <td>
+                <input type="text" id="tattva_book_status" name="tattva_book_status" value="<?php echo esc_attr($status); ?>" class="regular-text" placeholder="Edición bilingüe · PDF de estudio">
+            </td>
+        </tr>
+        <tr>
+            <th><label for="tattva_book_pdf_url"><?php esc_html_e('URL externa del PDF', 'tattva-shala'); ?></label></th>
+            <td>
+                <input type="url" id="tattva_book_pdf_url" name="tattva_book_pdf_url" value="<?php echo esc_url($pdf_url); ?>" class="large-text" placeholder="https://drive.google.com/file/d/... o https://cdn.jsdelivr.net/gh/.../libro.pdf">
+                <p class="description">Acepta enlaces públicos de Google Drive, GitHub + jsDelivr o Internet Archive. Se enlaza externamente sin ocupar espacio en Hostinger.</p>
+            </td>
+        </tr>
+    </table>
+<?php
+}
+
+function tattva_save_libro_fuente_meta($post_id)
+{
+    if (! isset($_POST['tattva_libro_fuente_nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['tattva_libro_fuente_nonce'])), 'tattva_save_libro_fuente_meta')) {
+        return;
+    }
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+    if (! current_user_can('edit_post', $post_id)) {
+        return;
+    }
+
+    if (isset($_POST['tattva_book_code'])) {
+        update_post_meta($post_id, '_tattva_book_code', sanitize_text_field(wp_unslash($_POST['tattva_book_code'])));
+    }
+    if (isset($_POST['tattva_book_author'])) {
+        update_post_meta($post_id, '_tattva_book_author', sanitize_text_field(wp_unslash($_POST['tattva_book_author'])));
+    }
+    if (isset($_POST['tattva_book_shelf'])) {
+        $shelf = sanitize_key(wp_unslash($_POST['tattva_book_shelf']));
+        if (! in_array($shelf, array('clasicos', 'obra-propia'), true)) {
+            $shelf = 'clasicos';
+        }
+        update_post_meta($post_id, '_tattva_book_shelf', $shelf);
+    }
+    if (isset($_POST['tattva_book_status'])) {
+        update_post_meta($post_id, '_tattva_book_status', sanitize_text_field(wp_unslash($_POST['tattva_book_status'])));
+    }
+    if (isset($_POST['tattva_book_pdf_url'])) {
+        $pdf_url = tattva_sanitize_external_url(wp_unslash($_POST['tattva_book_pdf_url']));
+        update_post_meta($post_id, '_tattva_book_pdf_url', $pdf_url);
+    }
+}
+add_action('save_post_libro_fuente', 'tattva_save_libro_fuente_meta');
+
+/**
+ * Columnas limpias en el listado de Biblioteca Shala en WP Admin.
+ */
+function tattva_libro_fuente_columns($columns)
+{
+    return array(
+        'cb'           => $columns['cb'],
+        'book_code'    => __('Código', 'tattva-shala'),
+        'title'        => __('Título', 'tattva-shala'),
+        'book_author'  => __('Autor / Subtítulo', 'tattva-shala'),
+        'book_shelf'   => __('Estante', 'tattva-shala'),
+        'book_pdf'     => __('PDF Externo', 'tattva-shala'),
+    );
+}
+add_filter('manage_libro_fuente_posts_columns', 'tattva_libro_fuente_columns');
+
+function tattva_libro_fuente_column_content($column, $post_id)
+{
+    if ('book_code' === $column) {
+        echo esc_html(get_post_meta($post_id, '_tattva_book_code', true) ?: '—');
+    } elseif ('book_author' === $column) {
+        echo esc_html(get_post_meta($post_id, '_tattva_book_author', true) ?: '—');
+    } elseif ('book_shelf' === $column) {
+        $shelf = get_post_meta($post_id, '_tattva_book_shelf', true);
+        echo 'obra-propia' === $shelf ? 'Estante II · Obra Propia' : 'Estante I · Fuentes Clásicas';
+    } elseif ('book_pdf' === $column) {
+        $pdf = get_post_meta($post_id, '_tattva_book_pdf_url', true);
+        echo $pdf ? '<a href="' . esc_url($pdf) . '" target="_blank" rel="noopener noreferrer">Abrir PDF ↗</a>' : 'Sin enlace';
+    }
+}
+add_action('manage_libro_fuente_posts_custom_column', 'tattva_libro_fuente_column_content', 10, 2);
+
+/**
+ * Meta Box de Fotografía Portada HD Externa y Ubicación en entradas de la Bitácora.
+ */
+function tattva_render_post_external_media_metabox($post)
+{
+    wp_nonce_field('tattva_save_post_external_media', 'tattva_post_external_media_nonce');
+
+    $cover_url     = get_post_meta($post->ID, '_tattva_external_cover_url', true);
+    $cover_caption = get_post_meta($post->ID, '_tattva_external_cover_caption', true);
+    $location      = get_post_meta($post->ID, '_tattva_post_location', true);
+?>
+    <table class="form-table" role="presentation">
+        <tr>
+            <th><label for="tattva_external_cover_url"><?php esc_html_e('URL Fotografía Portada HD (Externa)', 'tattva-shala'); ?></label></th>
+            <td>
+                <input type="url" id="tattva_external_cover_url" name="tattva_external_cover_url" value="<?php echo esc_url($cover_url); ?>" class="large-text" placeholder="https://cdn.jsdelivr.net/gh/.../foto.jpg o enlace de Google Drive">
+                <p class="description">Sustituye la imagen destacada local sin comprimir la foto ni usar disco en Hostinger.</p>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="tattva_external_cover_caption"><?php esc_html_e('Pie de fotografía editorial', 'tattva-shala'); ?></label></th>
+            <td>
+                <input type="text" id="tattva_external_cover_caption" name="tattva_external_cover_caption" value="<?php echo esc_attr($cover_caption); ?>" class="large-text" placeholder="Fig. 1 — Luz matinal sobre la piedra en Varanasi.">
+            </td>
+        </tr>
+        <tr>
+            <th><label for="tattva_post_location"><?php esc_html_e('Ubicación / Crónica', 'tattva-shala'); ?></label></th>
+            <td>
+                <input type="text" id="tattva_post_location" name="tattva_post_location" value="<?php echo esc_attr($location); ?>" class="regular-text" placeholder="Guayaquil, Ecuador / Valle Sagrado, Perú">
+            </td>
+        </tr>
+    </table>
+<?php
+}
+
+function tattva_save_post_external_media($post_id)
+{
+    if (! isset($_POST['tattva_post_external_media_nonce']) || ! wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['tattva_post_external_media_nonce'])), 'tattva_save_post_external_media')) {
+        return;
+    }
+    if (defined('DOING_AUTOSAVE') && DOING_AUTOSAVE) {
+        return;
+    }
+    if (! current_user_can('edit_post', $post_id)) {
+        return;
+    }
+
+    if (isset($_POST['tattva_external_cover_url'])) {
+        update_post_meta($post_id, '_tattva_external_cover_url', tattva_sanitize_external_url(wp_unslash($_POST['tattva_external_cover_url'])));
+    }
+    if (isset($_POST['tattva_external_cover_caption'])) {
+        update_post_meta($post_id, '_tattva_external_cover_caption', sanitize_text_field(wp_unslash($_POST['tattva_external_cover_caption'])));
+    }
+    if (isset($_POST['tattva_post_location'])) {
+        update_post_meta($post_id, '_tattva_post_location', sanitize_text_field(wp_unslash($_POST['tattva_post_location'])));
+    }
+}
+add_action('save_post_post', 'tattva_save_post_external_media');
+
+/**
+ * =========================================================================
+ * 7. ALMACENAMIENTO EXTERNO HD: Normalizadores y Filtros de Revista
+ * =========================================================================
+ */
+
+/**
+ * Valida estrictamente URLs externas (solo http/https; bloquea javascript:, data:, etc.).
+ */
+function tattva_sanitize_external_url($raw_url)
+{
+    $url = trim((string) $raw_url);
+    if ('' === $url) {
+        return '';
+    }
+    $sanitized = esc_url_raw($url, array('http', 'https'));
+    if (empty($sanitized) || ! wp_http_validate_url($sanitized)) {
+        return '';
+    }
+    return $sanitized;
+}
+
+/**
+ * Extrae el ID de archivo de cualquier formato de enlace compartido de Google Drive.
+ */
+function tattva_extract_gdrive_id($url)
+{
+    if (preg_match('#/file/d/([a-zA-Z0-9_-]+)#', $url, $matches)) {
+        return $matches[1];
+    }
+    if (preg_match('#[?&]id=([a-zA-Z0-9_-]+)#', $url, $matches)) {
+        return $matches[1];
+    }
+    return '';
+}
+
+/**
+ * Convierte enlaces de Google Drive o GitHub blob en URLs directas HD sin compresión WP.
+ */
+function tattva_normalize_external_image_url($url)
+{
+    $url = tattva_sanitize_external_url($url);
+    if ('' === $url) {
+        return '';
+    }
+
+    // Google Drive -> endpoint CDN de alta resolución (2400px, máxima nitidez).
+    if (false !== strpos($url, 'drive.google.com')) {
+        $file_id = tattva_extract_gdrive_id($url);
+        if (! empty($file_id)) {
+            return 'https://lh3.googleusercontent.com/d/' . rawurlencode($file_id) . '=w2400';
+        }
+    }
+
+    // GitHub blob -> jsDelivr CDN gratuito global.
+    if (preg_match('#^https://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.+)$#', $url, $m)) {
+        return sprintf('https://cdn.jsdelivr.net/gh/%s/%s@%s/%s', $m[1], $m[2], $m[3], $m[4]);
+    }
+
+    return $url;
+}
+
+/**
+ * Normaliza enlaces de PDF externos (Google Drive / GitHub -> jsDelivr / Internet Archive).
+ */
+function tattva_normalize_external_pdf_url($url)
+{
+    $url = tattva_sanitize_external_url($url);
+    if ('' === $url) {
+        return '';
+    }
+
+    if (false !== strpos($url, 'drive.google.com')) {
+        $file_id = tattva_extract_gdrive_id($url);
+        if (! empty($file_id)) {
+            return 'https://drive.google.com/file/d/' . rawurlencode($file_id) . '/view';
+        }
+    }
+
+    if (preg_match('#^https://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.+)$#', $url, $m)) {
+        return sprintf('https://cdn.jsdelivr.net/gh/%s/%s@%s/%s', $m[1], $m[2], $m[3], $m[4]);
+    }
+
+    return $url;
+}
+
+/**
+ * Devuelve la portada HD del artículo: prioriza URL externa HD, luego thumbnail de WordPress.
+ */
+function tattva_get_post_cover_url($post_id = null, $size = 'tattva-editorial-wide')
+{
+    $post_id      = $post_id ?: get_the_ID();
+    $external_url = get_post_meta($post_id, '_tattva_external_cover_url', true);
+
+    if (! empty($external_url)) {
+        return tattva_normalize_external_image_url($external_url);
+    }
+
+    if (has_post_thumbnail($post_id)) {
+        return (string) get_the_post_thumbnail_url($post_id, $size);
+    }
+
+    return '';
+}
+
+/**
+ * Filtro editorial sobre the_content:
+ * - Convierte URLs sueltas de imágenes HD (Google Drive, jsDelivr, CDN o .jpg/.webp/.avif)
+ *   en figuras editoriales a ancho completo sin compresión de WordPress.
+ * - Normaliza etiquetas <img> externas (útil para artículos publicados vía Postie o Estudio Privado).
+ */
+function tattva_enhance_external_editorial_media($content)
+{
+    if (is_admin() || ! is_singular('post')) {
+        return $content;
+    }
+
+    // 1. Párrafos que contienen únicamente una URL de imagen externa o enlace de Google Drive.
+    $content = preg_replace_callback(
+        '#<p>\s*(https?://[^\s<]+)\s*</p>#i',
+        function ($matches) {
+            $raw_url = html_entity_decode($matches[1], ENT_QUOTES, 'UTF-8');
+            $is_pdf  = (bool) preg_match('/\.pdf(\?.*)?$/i', $raw_url);
+            $is_img  = ! $is_pdf && (
+                (bool) preg_match('/\.(jpe?g|png|webp|avif)(\?.*)?$/i', $raw_url)
+                || false !== strpos($raw_url, 'lh3.googleusercontent.com')
+                || false !== strpos($raw_url, 'drive.google.com')
+                || false !== strpos($raw_url, 'cdn.jsdelivr.net')
+            );
+
+            if (! $is_img) {
+                return $matches[0];
+            }
+
+            $hd_url = tattva_normalize_external_image_url($raw_url);
+            if (empty($hd_url)) {
+                return $matches[0];
+            }
+
+            return sprintf(
+                '<figure class="tattva-editorial-figure alignwide"><img src="%s" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>',
+                esc_url($hd_url)
+            );
+        },
+        $content
+    );
+
+    // 2. Normalizar <img> con src de Google Drive o GitHub blob y añadir atributos de nitidez/privacidad.
+    $content = preg_replace_callback(
+        '#<img\s+([^>]*?)src=(["\'])(https?://[^"\']+)\2([^>]*)>#i',
+        function ($matches) {
+            $hd_url = tattva_normalize_external_image_url(html_entity_decode($matches[3], ENT_QUOTES, 'UTF-8'));
+            if (empty($hd_url)) {
+                return $matches[0];
+            }
+            $attrs = trim($matches[1] . ' ' . $matches[4]);
+            // Quitar tamaños fijos que degradan la proporción editorial en fotos externas.
+            $attrs = preg_replace('/\s*(width|height)=["\'][^"\']*["\']/i', '', $attrs);
+            if (false === stripos($attrs, 'referrerpolicy=')) {
+                $attrs .= ' referrerpolicy="no-referrer"';
+            }
+            if (false === stripos($attrs, 'loading=')) {
+                $attrs .= ' loading="lazy" decoding="async"';
+            }
+            return sprintf('<img src="%s" %s>', esc_url($hd_url), trim($attrs));
+        },
+        $content
+    );
+
+    return $content;
+}
+add_filter('the_content', 'tattva_enhance_external_editorial_media', 20);
+
+/**
+ * =========================================================================
+ * 8. ESTUDIO DE REDACCIÓN PRIVADO ESTILO SUBSTACK (Solo Administrador)
+ * =========================================================================
+ */
+
+/**
+ * Convierte sintaxis editorial minimalista (## Subtítulo, > Cita, ![Pie](URL HD)) a HTML limpio.
+ */
+function tattva_format_substack_body($raw_text)
+{
+    $raw_text = str_replace(array("\r\n", "\r"), "\n", trim((string) $raw_text));
+    $blocks   = preg_split("/\n{2,}/", $raw_text);
+    $html     = array();
+
+    foreach ($blocks as $block) {
+        $block = trim($block);
+        if ('' === $block) {
+            continue;
+        }
+
+        // Imagen editorial en sintaxis Markdown: ![Pie de foto](https://...)
+        if (preg_match('/^!\[(.*?)\]\((https?:\/\/[^\s)]+)\)$/', $block, $m)) {
+            $img_url = tattva_normalize_external_image_url($m[2]);
+            $caption = sanitize_text_field($m[1]);
+            if (! empty($img_url)) {
+                $fig  = '<figure class="tattva-editorial-figure alignwide">';
+                $fig .= '<img src="' . esc_url($img_url) . '" alt="' . esc_attr($caption) . '" loading="lazy" decoding="async" referrerpolicy="no-referrer">';
+                if ('' !== $caption) {
+                    $fig .= '<figcaption>' . esc_html($caption) . '</figcaption>';
+                }
+                $fig   .= '</figure>';
+                $html[] = $fig;
+                continue;
+            }
+        }
+
+        // Subtítulos editoriales: ## o ###
+        if (preg_match('/^###\s+(.+)$/', $block, $m)) {
+            $html[] = '<h3>' . esc_html(trim($m[1])) . '</h3>';
+            continue;
+        }
+        if (preg_match('/^##\s+(.+)$/', $block, $m)) {
+            $html[] = '<h2>' . esc_html(trim($m[1])) . '</h2>';
+            continue;
+        }
+
+        // Cita destacada: > texto
+        if (0 === strpos($block, '>')) {
+            $quote  = ltrim(preg_replace('/^>\s?/m', '', $block));
+            $html[] = '<blockquote><p>' . nl2br(esc_html(trim($quote))) . '</p></blockquote>';
+            continue;
+        }
+
+        // URL directa de YouTube / Vimeo en línea propia -> Embed fluido WordPress.
+        if (preg_match('#^https?://(www\.)?(youtube\.com/watch\?v=|youtu\.be/|vimeo\.com/)[^\s]+$#i', $block)) {
+            $html[] = esc_url_raw($block);
+            continue;
+        }
+
+        // Párrafo normal con soporte seguro de **negrita** y *cursiva*.
+        $escaped = esc_html($block);
+        $escaped = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $escaped);
+        $escaped = preg_replace('/\*(.+?)\*/s', '<em>$1</em>', $escaped);
+        $html[]  = '<p>' . nl2br($escaped) . '</p>';
+    }
+
+    return wp_kses_post(implode("\n\n", $html));
+}
+
+/**
+ * Handler privado: Publicar o guardar borrador de ensayo desde page-redactar.php.
+ * Solo ejecutable por administradores autenticados con nonce válido.
+ */
+function tattva_handle_studio_publish_article()
+{
+    if (! is_user_logged_in() || ! current_user_can('manage_options')) {
+        wp_die(esc_html__('Acceso restringido al administrador de Tattva Shala.', 'tattva-shala'), 403);
+    }
+
+    check_admin_referer('tattva_studio_publish_article', 'tattva_studio_nonce');
+
+    $redirect_url  = wp_get_referer() ?: home_url('/');
+    $title         = isset($_POST['article_title']) ? sanitize_text_field(wp_unslash($_POST['article_title'])) : '';
+    $subtitle      = isset($_POST['article_subtitle']) ? sanitize_text_field(wp_unslash($_POST['article_subtitle'])) : '';
+    $body_raw      = isset($_POST['article_body']) ? wp_unslash($_POST['article_body']) : '';
+    $category_slug = isset($_POST['article_category']) ? sanitize_key(wp_unslash($_POST['article_category'])) : 'practica-y-tecnica';
+    $location      = isset($_POST['article_location']) ? sanitize_text_field(wp_unslash($_POST['article_location'])) : '';
+    $cover_url     = isset($_POST['article_cover_url']) ? tattva_sanitize_external_url(wp_unslash($_POST['article_cover_url'])) : '';
+    $cover_caption = isset($_POST['article_cover_caption']) ? sanitize_text_field(wp_unslash($_POST['article_cover_caption'])) : '';
+    $action_mode   = isset($_POST['publish_mode']) && 'draft' === $_POST['publish_mode'] ? 'draft' : 'publish';
+
+    if ('' === $title || '' === trim((string) $body_raw)) {
+        wp_safe_redirect(add_query_arg(array('studio_notice' => 'missing_fields', 'tab' => 'ensayo'), $redirect_url));
+        exit;
+    }
+
+    $cat_term = get_category_by_slug($category_slug);
+    $cat_ids  = $cat_term ? array((int) $cat_term->term_id) : array();
+
+    $post_id = wp_insert_post(
+        array(
+            'post_type'     => 'post',
+            'post_status'   => $action_mode,
+            'post_title'    => $title,
+            'post_excerpt'  => $subtitle,
+            'post_content'  => tattva_format_substack_body($body_raw),
+            'post_author'   => get_current_user_id(),
+            'post_category' => $cat_ids,
+        ),
+        true
+    );
+
+    if (is_wp_error($post_id)) {
+        wp_safe_redirect(add_query_arg(array('studio_notice' => 'error', 'tab' => 'ensayo'), $redirect_url));
+        exit;
+    }
+
+    if ('' !== $cover_url) {
+        update_post_meta($post_id, '_tattva_external_cover_url', $cover_url);
+    }
+    if ('' !== $cover_caption) {
+        update_post_meta($post_id, '_tattva_external_cover_caption', $cover_caption);
+    }
+    if ('' !== $location) {
+        update_post_meta($post_id, '_tattva_post_location', $location);
+    }
+
+    wp_safe_redirect(
+        add_query_arg(
+            array(
+                'studio_notice' => 'draft' === $action_mode ? 'draft_saved' : 'article_published',
+                'created_id'    => (int) $post_id,
+                'tab'           => 'ensayo',
+            ),
+            $redirect_url
+        )
+    );
+    exit;
+}
+add_action('admin_post_tattva_publish_article', 'tattva_handle_studio_publish_article');
+
+/**
+ * Handler privado: Añadir libro al estante (libro_fuente) desde page-redactar.php.
+ */
+function tattva_handle_studio_publish_book()
+{
+    if (! is_user_logged_in() || ! current_user_can('manage_options')) {
+        wp_die(esc_html__('Acceso restringido al administrador de Tattva Shala.', 'tattva-shala'), 403);
+    }
+
+    check_admin_referer('tattva_studio_publish_book', 'tattva_book_studio_nonce');
+
+    $redirect_url = wp_get_referer() ?: home_url('/');
+    $title        = isset($_POST['book_title']) ? sanitize_text_field(wp_unslash($_POST['book_title'])) : '';
+    $code         = isset($_POST['book_code']) ? sanitize_text_field(wp_unslash($_POST['book_code'])) : '';
+    $author       = isset($_POST['book_author']) ? sanitize_text_field(wp_unslash($_POST['book_author'])) : '';
+    $shelf        = isset($_POST['book_shelf']) ? sanitize_key(wp_unslash($_POST['book_shelf'])) : 'clasicos';
+    $status       = isset($_POST['book_status']) ? sanitize_text_field(wp_unslash($_POST['book_status'])) : '';
+    $excerpt      = isset($_POST['book_excerpt']) ? sanitize_textarea_field(wp_unslash($_POST['book_excerpt'])) : '';
+    $pdf_url      = isset($_POST['book_pdf_url']) ? tattva_sanitize_external_url(wp_unslash($_POST['book_pdf_url'])) : '';
+
+    if (! in_array($shelf, array('clasicos', 'obra-propia'), true)) {
+        $shelf = 'clasicos';
+    }
+
+    if ('' === $title) {
+        wp_safe_redirect(add_query_arg(array('studio_notice' => 'missing_fields', 'tab' => 'libro'), $redirect_url));
+        exit;
+    }
+
+    $book_id = wp_insert_post(
+        array(
+            'post_type'    => 'libro_fuente',
+            'post_status'  => 'publish',
+            'post_title'   => $title,
+            'post_excerpt' => $excerpt,
+            'post_author'  => get_current_user_id(),
+        ),
+        true
+    );
+
+    if (is_wp_error($book_id)) {
+        wp_safe_redirect(add_query_arg(array('studio_notice' => 'error', 'tab' => 'libro'), $redirect_url));
+        exit;
+    }
+
+    update_post_meta($book_id, '_tattva_book_code', $code);
+    update_post_meta($book_id, '_tattva_book_author', $author);
+    update_post_meta($book_id, '_tattva_book_shelf', $shelf);
+    update_post_meta($book_id, '_tattva_book_status', $status);
+    update_post_meta($book_id, '_tattva_book_pdf_url', $pdf_url);
+
+    wp_safe_redirect(
+        add_query_arg(
+            array(
+                'studio_notice' => 'book_published',
+                'tab'           => 'libro',
+            ),
+            $redirect_url
+        )
+    );
+    exit;
+}
+add_action('admin_post_tattva_publish_book', 'tattva_handle_studio_publish_book');
+
+/**
+ * 9. Helpers generales de plantilla.
  */
 function tattva_sanitize_phone($value)
 {

@@ -2,7 +2,8 @@
 
 /**
  * Blog Index Template (Bitácora Editorial Centralizada) — Tattva Shala
- * Permite alternar visualmente entre [Práctica & Técnica] y [En Ruta & Crónicas de Viaje].
+ * Permite alternar visualmente entre [Práctica & Técnica] y [En Ruta & Crónicas de Viaje]
+ * con portadas HD externas.
  *
  * @package Tattva_Shala
  */
@@ -13,6 +14,7 @@ if (! defined('ABSPATH')) {
 
 get_header();
 
+$img_base   = get_template_directory_uri() . '/assets/images/';
 $active_cat = isset($_GET['categoria']) ? sanitize_key(wp_unslash($_GET['categoria'])) : 'all';
 $paged      = max(1, (int) get_query_var('paged'));
 
@@ -65,16 +67,24 @@ $blog_url       = get_permalink(get_option('page_for_posts')) ?: home_url('/bita
                 $post_index = 0;
                 while ($bitacora_query->have_posts()) :
                     $bitacora_query->the_post();
-                    $is_lead  = (0 === $post_index && 1 === $paged);
-                    $cats     = get_the_category();
-                    $cat_name = ! empty($cats) ? $cats[0]->name : __('Bitácora', 'tattva-shala');
+                    $is_lead   = (0 === $post_index && 1 === $paged);
+                    $cats      = get_the_category();
+                    $cat_name  = ! empty($cats) ? $cats[0]->name : __('Bitácora', 'tattva-shala');
+                    $cover_url = tattva_get_post_cover_url(get_the_ID(), $is_lead ? 'tattva-editorial-wide' : 'tattva-editorial-card');
+                    if (empty($cover_url)) {
+                        $cover_url = $img_base . 'cronicas-india.jpg';
+                    }
                     $post_index++;
                 ?>
                     <article class="<?php echo $is_lead ? 'md:col-span-2 lg:col-span-3 grid grid-cols-1 lg:grid-cols-12 border border-hairline bg-[#EBE6DC]' : 'bg-[#EBE6DC] border border-hairline flex flex-col justify-between'; ?>">
                         <a href="<?php the_permalink(); ?>" class="<?php echo $is_lead ? 'lg:col-span-7 block overflow-hidden aspect-[16/10] bg-[#1C2226]' : 'block overflow-hidden aspect-[4/3] bg-[#1C2226]'; ?>">
-                            <?php if (has_post_thumbnail()) : ?>
-                                <?php the_post_thumbnail($is_lead ? 'tattva-editorial-wide' : 'tattva-editorial-card', array('class' => 'w-full h-full object-cover')); ?>
-                            <?php endif; ?>
+                            <img
+                                src="<?php echo esc_url($cover_url); ?>"
+                                alt="<?php the_title_attribute(); ?>"
+                                loading="<?php echo $is_lead ? 'eager' : 'lazy'; ?>"
+                                decoding="async"
+                                referrerpolicy="no-referrer"
+                                class="w-full h-full object-cover">
                         </a>
 
                         <div class="<?php echo $is_lead ? 'lg:col-span-5 p-8 md:p-10 flex flex-col justify-between' : 'p-7 flex-1 flex flex-col justify-between'; ?>">

@@ -2,7 +2,8 @@
 
 /**
  * Single Post Template — Bitácora Editorial Gráfica (Estilo Cereal / Kinfolk)
- * Soporta imágenes a ancho completo en alta definición y bloques fluidos de video de inmersiones.
+ * Prioriza fotografías HD desde URLs externas (Google Drive / jsDelivr / CDN)
+ * sin compresión destructiva de WordPress y soporta bloques fluidos de video.
  *
  * @package Tattva_Shala
  */
@@ -18,14 +19,24 @@ get_header();
     <?php
     while (have_posts()) :
         the_post();
-        $categories = get_the_category();
-        $cat_name   = ! empty($categories) ? $categories[0]->name : __('Bitácora', 'tattva-shala');
+        $categories    = get_the_category();
+        $cat_name      = ! empty($categories) ? $categories[0]->name : __('Bitácora', 'tattva-shala');
+        $cover_url     = tattva_get_post_cover_url(get_the_ID(), 'tattva-editorial-wide');
+        $cover_caption = get_post_meta(get_the_ID(), '_tattva_external_cover_caption', true);
+        if (empty($cover_caption) && has_post_thumbnail()) {
+            $cover_caption = get_the_post_thumbnail_caption();
+        }
+        $location = get_post_meta(get_the_ID(), '_tattva_post_location', true);
     ?>
         <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
             <!-- Cabecera editorial -->
             <header class="max-w-[920px] mx-auto px-6 md:px-10 text-center">
                 <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-[#526670]">
                     <span class="text-[#B8865B] font-medium"><?php echo esc_html($cat_name); ?></span>
+                    <?php if (! empty($location)) : ?>
+                        <span aria-hidden="true">·</span>
+                        <span><?php echo esc_html($location); ?></span>
+                    <?php endif; ?>
                     <span aria-hidden="true">·</span>
                     <time datetime="<?php echo esc_attr(get_the_date(DATE_W3C)); ?>"><?php echo esc_html(get_the_date()); ?></time>
                     <span aria-hidden="true">·</span>
@@ -53,32 +64,27 @@ get_header();
                 </p>
             </header>
 
-            <!-- Fotografía destacada a ancho completo HD -->
-            <?php if (has_post_thumbnail()) : ?>
+            <!-- Fotografía destacada a ancho completo HD (Externa o Local) -->
+            <?php if (! empty($cover_url)) : ?>
                 <figure class="mt-12 md:mt-16 max-w-[1440px] mx-auto px-0 md:px-10">
                     <div class="overflow-hidden bg-[#EBE6DC] aspect-[16/9]">
-                        <?php
-                        the_post_thumbnail(
-                            'tattva-editorial-wide',
-                            array(
-                                'class'   => 'w-full h-full object-cover object-center',
-                                'loading' => 'eager',
-                            )
-                        );
-                        ?>
+                        <img
+                            src="<?php echo esc_url($cover_url); ?>"
+                            alt="<?php the_title_attribute(); ?>"
+                            loading="eager"
+                            decoding="async"
+                            referrerpolicy="no-referrer"
+                            class="w-full h-full object-cover object-center">
                     </div>
-                    <?php
-                    $caption = get_the_post_thumbnail_caption();
-                    if (! empty($caption)) :
-                    ?>
+                    <?php if (! empty($cover_caption)) : ?>
                         <figcaption class="mt-3 px-6 md:px-0 text-xs font-editorial italic text-[#526670]">
-                            <?php echo esc_html($caption); ?>
+                            <?php echo esc_html($cover_caption); ?>
                         </figcaption>
                     <?php endif; ?>
                 </figure>
             <?php endif; ?>
 
-            <!-- Cuerpo del ensayo con soporte para bloques anchos y videos de inmersiones -->
+            <!-- Cuerpo del ensayo con soporte automático para fotos externas HD a ancho completo -->
             <div class="mt-14 md:mt-20 max-w-[740px] mx-auto px-6 md:px-8 tattva-prose">
                 <?php
                 the_content();
