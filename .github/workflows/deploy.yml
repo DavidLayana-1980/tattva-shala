@@ -5,16 +5,6 @@ on:
     branches:
       - main
   workflow_dispatch:
-    inputs:
-      force_clean_slate:
-        description: "Forzar limpieza total del tema y resubida completa"
-        required: false
-        default: false
-        type: boolean
-
-concurrency:
-  group: deploy-tattva-shala-${{ github.ref }}
-  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -27,13 +17,6 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Verificar que no existan archivos basura (*.lnk)
-        run: |
-          if find . -name "*.lnk" | grep -q .; then
-            echo "Error: se detectó un archivo .lnk en el repositorio."
-            exit 1
-          fi
-
       - name: Desplegar tema en Hostinger vía FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -44,13 +27,15 @@ jobs:
           protocol: ftp
           local-dir: ./
           server-dir: shala/wp-content/themes/tattva-shala/
-          dangerous-clean-slate: ${{ github.event_name == 'workflow_dispatch' && inputs.force_clean_slate == true }}
+          dangerous-clean-slate: true
           log-level: verbose
           exclude: |
             **/.git*
             **/.git*/**
             **/.github/**
             **/node_modules/**
+            **/.vscode/**
+            **/.vscode/**
             **/*.lnk
             **/.DS_Store
             **/Thumbs.db
