@@ -1,0 +1,154 @@
+/**
+ * Tattva Shala — Estilos Base y Tipografía Editorial
+ * Paleta estricta: #F4F1EA, #EBE6DC, #1C2226, #526670, #B8865B, rgba(28,34,38,0.12)
+ */
+
+:root {
+  --tattva-linen: #f4f1ea;
+  --tattva-parchment: #ebe6dc;
+  --tattva-charcoal: #1c2226;
+  --tattva-slate: #526670;
+  --tattva-clay: #b8865b;
+  --tattva-hairline: rgba(28, 34, 38, 0.12);
+
+  --font-logo: "Italiana", Georgia, serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-body:
+    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-devanagari: "Noto Serif Devanagari", "Cormorant Garamond", serif;
+}
+
+body {
+  background-color: var(--tattva-linen);
+  color: var(--tattva-charcoal);
+  font-family: var(--font-body);
+}
+
+.font-logo {
+  font-family: var(--font-logo);
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
+}
+
+.font-devanagari {
+  font-family: var(--font-devanagari);
+}
+
+.border-hairline {
+  border-color: var(--tattva-hairline);
+}
+
+.divide-hairline > * + * {
+  border-color: var(--tattva-hairline);
+}
+
+/* Prosa editorial estilo revista Cereal / Kinfolk para single.php */
+.tattva-prose {
+  font-size: 1rem;
+  line-height: 1.85;
+  color: rgba(28, 34, 38, 0.92);
+}
+
+.tattva-prose > p:first-of-type::first-letter {
+  font-family: var(--font-editorial);
+  font-size: 3.75rem;
+  line-height: 0.85;
+  float: left;
+  margin-right: 0.65rem;
+  margin-top: 0.2rem;
+  color: var(--tattva-charcoal);
+}
+
+.tattva-prose p {
+  margin-bottom: 1.5rem;
+}
+
+.tattva-prose h2,
+.tattva-prose h3 {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  color: var(--tattva-charcoal);
+  margin-top: 2.75rem;
+  margin-bottom: 1rem;
+  line-height: 1.15;
+}
+
+.tattva-prose h2 {
+  font-size: 2rem;
+}
+
+.tattva-prose blockquote {
+  margin: 2.75rem 0;
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--tattva-hairline);
+  border-bottom: 1px solid var(--tattva-hairline);
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 1.65rem;
+  line-height: 1.35;
+  color: var(--tattva-charcoal);
+}
+
+/* Bloques anchos y videos fluidos de Gutenberg */
+.tattva-prose .alignwide {
+  max-width: 1120px;
+  width: min(1120px, 92vw);
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+
+.tattva-prose .alignfull {
+  max-width: 100vw;
+  width: 100vw;
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+
+.tattva-prose .wp-block-embed__wrapper,
+.tattva-prose .wp-block-video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: var(--tattva-charcoal);
+  margin: 2.5rem 0;
+  overflow: hidden;
+}
+
+.tattva-prose .wp-block-embed__wrapper iframe,
+.tattva-prose .wp-block-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes subtleZoom {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+.hero-ambient-motion {
+  animation: subtleZoom 26s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-ambient-motion {
+    animation: none;
+  }
+}

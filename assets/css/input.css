@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@source "../../**/*.php";
+@source "../js/**/*.js";
+
+@theme {
+  --color-linen: #f4f1ea;
+  --color-parchment: #ebe6dc;
+  --color-charcoal: #1c2226;
+  --color-slate-earth: #526670;
+  --color-clay: #b8865b;
+}

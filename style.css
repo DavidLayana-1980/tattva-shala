@@ -1,9 +1,15 @@
 /*
 Theme Name: Tattva Shala
-Theme URI: https://tattvashala.com
+Theme URI: https://github.com/DavidLayana-1980/tattva-shala
 Author: David Layana
-Author URI: https://tattvashala.com
-Description: Tema editorial a medida para Tattva Shala (Yoga & Movimiento), estudio permanente y bitácora de retiros itinerantes.
-Version: 1.0.0
+Author URI: https://shala.davidlayana.com/
+Description: Tema editorial a medida para Tattva Shala (Guayaquil e Inmersiones Itinerantes). Yoga tradicional, rigor técnico, biomecánica y práctica real con Tailwind CSS y GSAP.
+Version: 2.0.0
+Requires at least: 6.4
+Tested up to: 6.7
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: tattva-shala
+Tags: editorial, yoga, custom-logo, custom-menu, featured-images, full-width-template
 */
