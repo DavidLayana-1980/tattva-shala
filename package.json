@@ -1,17 +1,13 @@
 {
   "name": "tattva-shala-theme",
-  "version": "1.0.0",
-  "description": "Tema editorial a medida para Tattva Shala - Yoga & Movimiento",
+  "version": "2.1.0",
+  "private": true,
   "scripts": {
-    "dev": "npx @tailwindcss/cli -i ./assets/css/src.css -o ./assets/css/main.css --watch",
-    "build": "npx @tailwindcss/cli -i ./assets/css/src.css -o ./assets/css/main.css --minify"
-  },
-  "dependencies": {
-    "gsap": "^3.12.5",
-    "lenis": "^1.1.13"
+    "dev:css": "tailwindcss -i ./assets/css/input.css -o ./assets/css/main.css --watch",
+    "build:css": "tailwindcss -i ./assets/css/input.css -o ./assets/css/main.css --minify"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "^4.0.0",
-    "tailwindcss": "^4.0.0"
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
   }
 }

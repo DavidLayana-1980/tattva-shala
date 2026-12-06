@@ -1,8 +1,8 @@
+# Artefacto CSS compilado automáticamente por GitHub Actions
+assets/css/main.css
+
+# Dependencias de Node
 node_modules/
-.DS_Store
-Thumbs.db
-*.log
-.envnode_modules/
 
 # Archivos basura del sistema / accesos directos
 *.lnk
@@ -10,5 +10,7 @@ Thumbs.db
 Thumbs.db
 desktop.ini
 
-# Estado interno de FTP Deploy
+# Variables de entorno y estado interno FTP
+.env
+.env.local
 .ftp-deploy-sync-state.json

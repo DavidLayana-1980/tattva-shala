@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @source "../../**/*.php";
 @source "../js/**/*.js";
+@import "./tattva-theme.css";
 
 @theme {
   --color-linen: #f4f1ea;

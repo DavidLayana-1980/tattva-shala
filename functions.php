@@ -4,14 +4,14 @@
  * Tattva Shala Theme Functions and Definitions
  *
  * @package Tattva_Shala
- * @version 2.0.0
+ * @version 2.1.0
  */
 
 if (! defined('ABSPATH')) {
     exit;
 }
 
-define('TATTVA_VERSION', '2.0.0');
+define('TATTVA_VERSION', '2.1.0');
 
 /**
  * 1. Configuración base del tema y soportes de WordPress.
@@ -53,7 +53,23 @@ function tattva_shala_setup()
 add_action('after_setup_theme', 'tattva_shala_setup');
 
 /**
- * 2. Enqueue de Google Fonts, Tailwind CSS, GSAP (ScrollTrigger + Draggable) y JS del tema.
+ * Helper de Cache-Busting dinámico basado en filemtime().
+ * Garantiza que el parámetro ?ver= cambie automáticamente en cada despliegue FTP.
+ *
+ * @param string $relative_path Ruta relativa desde la raíz del tema.
+ * @return string
+ */
+function tattva_asset_version($relative_path)
+{
+    $full_path = get_template_directory() . '/' . ltrim($relative_path, '/');
+    if (file_exists($full_path)) {
+        return (string) filemtime($full_path);
+    }
+    return TATTVA_VERSION;
+}
+
+/**
+ * 2. Enqueue de Google Fonts, main.css compilado con cache-busting dinámico y GSAP.
  */
 function tattva_shala_scripts()
 {
@@ -65,25 +81,27 @@ function tattva_shala_scripts()
         null
     );
 
-    // Hoja compilada de Tailwind CSS.
-    $tailwind_compiled = get_template_directory() . '/assets/css/tailwind.css';
-    if (file_exists($tailwind_compiled)) {
+    // Hoja principal compilada por Tailwind CLI en GitHub Actions (assets/css/main.css).
+    // Usa filemtime() para invalidar automáticamente caché de navegador, LiteSpeed y CDN.
+    $main_css_rel  = 'assets/css/main.css';
+    $main_css_path = get_template_directory() . '/' . $main_css_rel;
+
+    if (file_exists($main_css_path)) {
         wp_enqueue_style(
-            'tattva-tailwind',
-            get_template_directory_uri() . '/assets/css/tailwind.css',
+            'tattva-main',
+            get_template_directory_uri() . '/' . $main_css_rel,
             array('tattva-google-fonts'),
-            filemtime($tailwind_compiled)
+            tattva_asset_version($main_css_rel)
+        );
+    } else {
+        // Respaldo editorial si aún no se ha ejecutado build:css en entorno local.
+        wp_enqueue_style(
+            'tattva-theme-fallback',
+            get_template_directory_uri() . '/assets/css/tattva-theme.css',
+            array('tattva-google-fonts'),
+            tattva_asset_version('assets/css/tattva-theme.css')
         );
     }
-
-    // Estilos editoriales y tokens estrictos de Tattva Shala.
-    $theme_css = get_template_directory() . '/assets/css/tattva-theme.css';
-    wp_enqueue_style(
-        'tattva-theme',
-        get_template_directory_uri() . '/assets/css/tattva-theme.css',
-        array('tattva-google-fonts'),
-        file_exists($theme_css) ? filemtime($theme_css) : TATTVA_VERSION
-    );
 
     // GSAP Core + ScrollTrigger + Draggable con carga diferida (defer) para SEO y Core Web Vitals.
     wp_enqueue_script(
@@ -110,12 +128,11 @@ function tattva_shala_scripts()
         array('in_footer' => true, 'strategy' => 'defer')
     );
 
-    $theme_js = get_template_directory() . '/assets/js/tattva-shala.js';
     wp_enqueue_script(
         'tattva-shala-js',
         get_template_directory_uri() . '/assets/js/tattva-shala.js',
         array('gsap-core', 'gsap-scrolltrigger', 'gsap-draggable'),
-        file_exists($theme_js) ? filemtime($theme_js) : TATTVA_VERSION,
+        tattva_asset_version('assets/js/tattva-shala.js'),
         array('in_footer' => true, 'strategy' => 'defer')
     );
 
@@ -162,7 +179,6 @@ function tattva_customize_register($wp_customize)
         )
     );
 
-    // Activar/Desactivar Preloader Sánscrito.
     $wp_customize->add_setting(
         'tattva_enable_preloader',
         array(
@@ -179,7 +195,6 @@ function tattva_customize_register($wp_customize)
         )
     );
 
-    // URL de Video MP4 en loop para el Hero.
     $wp_customize->add_setting(
         'tattva_hero_video_url',
         array(
@@ -197,7 +212,6 @@ function tattva_customize_register($wp_customize)
         )
     );
 
-    // Imagen Poster / Fallback del Hero.
     $wp_customize->add_setting(
         'tattva_hero_poster_url',
         array(
@@ -216,7 +230,6 @@ function tattva_customize_register($wp_customize)
         )
     );
 
-    // Número de WhatsApp internacional (sin + ni espacios).
     $wp_customize->add_setting(
         'tattva_whatsapp_number',
         array(
@@ -234,7 +247,6 @@ function tattva_customize_register($wp_customize)
         )
     );
 
-    // Cupos disponibles Retiro Valle Sagrado.
     $wp_customize->add_setting(
         'tattva_retreat_spots_available',
         array(

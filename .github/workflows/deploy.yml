@@ -1,23 +1,61 @@
-name: Despliegue Tema Tattva Shala to Hostinger
+name: Build Tailwind & Deploy Tattva Shala to Hostinger
 
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      force_clean_slate:
+        description: "Resetear estado FTP y resubir todo el tema limpio"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deploy-tattva-shala-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  deploy:
-    name: Desplegar por FTP a Hostinger
+  build-and-deploy:
+    name: Compilar main.css y Desplegar vía FTP
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout del repositorio
+      - name: 1. Checkout del repositorio
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
-      - name: Desplegar tema en Hostinger vía FTP
+      - name: 2. Bloquear archivos basura (*.lnk)
+        run: |
+          if find . -name "*.lnk" | grep -q .; then
+            echo "Error: se detectó un archivo .lnk en el repositorio."
+            exit 1
+          fi
+
+      - name: 3. Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 4. Instalar dependencias de compilación CSS
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+
+      - name: 5. Recompilar assets/css/main.css desde todos los PHP y JS
+        run: npm run build:css
+
+      - name: 6. Verificar que assets/css/main.css se generó y contiene estilos
+        run: |
+          test -s assets/css/main.css || (echo "Error: assets/css/main.css está vacío o no existe" && exit 1)
+          ls -lh assets/css/main.css
+
+      - name: 7. Desplegar tema compilado a Hostinger vía FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -26,20 +64,21 @@ jobs:
           port: 21
           protocol: ftp
           local-dir: ./
+          # Si la cuenta FTP de Hostinger aterriza en public_html, usar shala/wp-content/themes/tattva-shala/
+          # Si aterriza en la raíz superior (/), anteponer public_html/
           server-dir: shala/wp-content/themes/tattva-shala/
-          dangerous-clean-slate: true
+          dangerous-clean-slate: ${{ github.event_name == 'workflow_dispatch' && inputs.force_clean_slate == true }}
           log-level: verbose
           exclude: |
             **/.git*
             **/.git*/**
             **/.github/**
             **/node_modules/**
-            **/.vscode/**
-            **/.vscode/**
             **/*.lnk
             **/.DS_Store
             **/Thumbs.db
             **/package.json
             **/package-lock.json
             **/README.md
+            **/assets/css/input.css
             **/.ftp-deploy-sync-state.json
