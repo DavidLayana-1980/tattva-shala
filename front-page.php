@@ -248,6 +248,12 @@ $estante_obra_propia = new WP_Query(
                             </div>
                         </li>
                     </ol>
+
+                    <div class="mt-6 pt-5 border-t border-hairline">
+                        <a href="<?php echo esc_url(tattva_get_origen_url()); ?>" class="inline-flex items-center gap-2 text-xs font-medium tracking-[0.04em] text-[#1C2226] hover:text-[#B8865B] transition-colors">
+                            <span><?php esc_html_e('Leer el origen de la práctica: Rishikesh, India y Dhamma Birāṭa →', 'tattva-shala'); ?></span>
+                        </a>
+                    </div>
                 </div>
 
                 <figure class="lg:col-span-6 flex flex-col reveal-section">

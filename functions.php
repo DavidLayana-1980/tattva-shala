@@ -7,14 +7,14 @@
  * y manejadores privados para el Estudio de Redacción estilo Substack (page-redactar.php).
  *
  * @package Tattva_Shala
- * @version 2.2.0
+ * @version 2.3.0
  */
 
 if (! defined('ABSPATH')) {
     exit;
 }
 
-define('TATTVA_VERSION', '2.2.0');
+define('TATTVA_VERSION', '2.3.0');
 
 /**
  * 1. Configuración base del tema y soportes de WordPress.
@@ -285,6 +285,93 @@ function tattva_customize_register($wp_customize)
             'type'    => 'number',
         )
     );
+
+    // Sección Customizer: Página Origen (Certificado 200h + Crónica Visual Externa sin saturar Hostinger).
+    $wp_customize->add_section(
+        'tattva_origen_settings',
+        array(
+            'title'       => __('Tattva Shala — Origen, Certificado y Crónica', 'tattva-shala'),
+            'priority'    => 35,
+            'description' => __('Configura URLs externas (Google Drive, YouTube oculto, Vimeo o jsDelivr) para la página Acerca de mí / Origen sin ocupar almacenamiento en Hostinger.', 'tattva-shala'),
+        )
+    );
+
+    $origen_fields = array(
+        'tattva_origen_hero_url' => array(
+            'label' => __('Fotografía de apertura (URL externa HD)', 'tattva-shala'),
+            'desc'  => __('Opcional. Acepta enlace compartido de Google Drive o jsDelivr/CDN.', 'tattva-shala'),
+            'type'  => 'url',
+        ),
+        'tattva_cert_image_url' => array(
+            'label' => __('Certificado 200h AATM Yogshala — Imagen HD (URL externa)', 'tattva-shala'),
+            'desc'  => __('Vista nítida del diploma en el marco de archivo (Google Drive / jsDelivr / CDN).', 'tattva-shala'),
+            'type'  => 'url',
+        ),
+        'tattva_cert_doc_url' => array(
+            'label' => __('Certificado 200h — Enlace al documento original (PDF o HD)', 'tattva-shala'),
+            'desc'  => __('Se abre en nueva pestaña desde el botón «Ver documento original».', 'tattva-shala'),
+            'type'  => 'url',
+        ),
+        'tattva_cert_cohort' => array(
+            'label'   => __('Registro / Cohorte del Certificado', 'tattva-shala'),
+            'desc'    => __('Ejemplo: RYT-200 · Swargashram, Rishikesh, India', 'tattva-shala'),
+            'type'    => 'text',
+            'default' => '200-Hour YTTC · Yoga Alliance RYS 200 · Swargashram, Rishikesh',
+        ),
+        'tattva_field_1_media_url' => array(
+            'label' => __('Crónica 01 (Graduación Rishikesh) — Foto HD o Video (YouTube/Vimeo/MP4/Drive)', 'tattva-shala'),
+            'desc'  => __('Admite fotografía externa HD o video ligero (YouTube oculto, Vimeo o MP4 externo).', 'tattva-shala'),
+            'type'  => 'url',
+        ),
+        'tattva_field_1_caption' => array(
+            'label'   => __('Pie editorial — Graduación Rishikesh', 'tattva-shala'),
+            'desc'    => '',
+            'type'    => 'text',
+            'default' => 'Fig. 2 — Cierre de las 200 horas de formación en AATM Yogshala, Swargashram, Rishikesh.',
+        ),
+        'tattva_field_2_media_url' => array(
+            'label' => __('Crónica 02 (Festival Holi) — Foto HD o Video (YouTube/Vimeo/MP4/Drive)', 'tattva-shala'),
+            'desc'  => __('Admite fotografía externa HD o video embebido responsivo.', 'tattva-shala'),
+            'type'  => 'url',
+        ),
+        'tattva_field_2_caption' => array(
+            'label'   => __('Pie editorial — Festival Holi', 'tattva-shala'),
+            'desc'    => '',
+            'type'    => 'text',
+            'default' => 'Fig. 3 — Celebración tradicional de Holi en el norte de la India: la calle como espacio compartido.',
+        ),
+        'tattva_field_3_media_url' => array(
+            'label' => __('Crónica 03 (Hampi) — Foto HD o Video (YouTube/Vimeo/MP4/Drive)', 'tattva-shala'),
+            'desc'  => __('Admite fotografía externa HD o video embebido responsivo.', 'tattva-shala'),
+            'type'  => 'url',
+        ),
+        'tattva_field_3_caption' => array(
+            'label'   => __('Pie editorial — Práctica en Hampi', 'tattva-shala'),
+            'desc'    => '',
+            'type'    => 'text',
+            'default' => 'Fig. 4 — Práctica al amanecer entre los bloques de granito y ruinas de Hampi, Karnataka.',
+        ),
+    );
+
+    foreach ($origen_fields as $setting_id => $cfg) {
+        $is_url = 'url' === $cfg['type'];
+        $wp_customize->add_setting(
+            $setting_id,
+            array(
+                'default'           => isset($cfg['default']) ? $cfg['default'] : '',
+                'sanitize_callback' => $is_url ? 'tattva_sanitize_external_url' : 'sanitize_text_field',
+            )
+        );
+        $wp_customize->add_control(
+            $setting_id,
+            array(
+                'label'       => $cfg['label'],
+                'description' => $cfg['desc'],
+                'section'     => 'tattva_origen_settings',
+                'type'        => $cfg['type'],
+            )
+        );
+    }
 }
 add_action('customize_register', 'tattva_customize_register');
 
@@ -964,4 +1051,68 @@ function tattva_reading_time($post_id = null)
     $minutes    = max(1, (int) ceil($word_count / 200));
     /* translators: %d: minutes to read */
     return sprintf(_n('%d min de lectura', '%d min de lectura', $minutes, 'tattva-shala'), $minutes);
+}
+
+/**
+ * Devuelve la URL de la página «Origen / Acerca de mí» si existe con la plantilla page-origen.php.
+ */
+function tattva_get_origen_url()
+{
+    $pages = get_pages(
+        array(
+            'meta_key'   => '_wp_page_template',
+            'meta_value' => 'page-origen.php',
+            'number'     => 1,
+        )
+    );
+    if (! empty($pages) && isset($pages[0]->ID)) {
+        return get_permalink($pages[0]->ID);
+    }
+    return home_url('/origen/');
+}
+
+/**
+ * Renderiza un elemento de la Crónica Visual de Campo (Foto HD externa o Video ligero/embed)
+ * con lazy loading estricto y respaldo editorial si aún no se configura la URL.
+ *
+ * @param string $raw_url          URL externa (Drive, YouTube oculto, Vimeo, MP4 o CDN).
+ * @param string $alt              Texto alternativo o título accesible.
+ * @param string $fallback_img_url Imagen local del tema como respaldo inicial.
+ * @param string $aspect_class     Clase Tailwind de proporción (ej. aspect-[16/10] o aspect-[4/3]).
+ */
+function tattva_render_external_field_media($raw_url, $alt, $fallback_img_url, $aspect_class = 'aspect-[4/3]')
+{
+    $clean_url = tattva_sanitize_external_url($raw_url);
+
+    echo '<div class="relative overflow-hidden bg-[#1C2226] ' . esc_attr($aspect_class) . '">';
+
+    // 1. YouTube (watch, youtu.be, shorts) -> youtube-nocookie.com con lazy loading.
+    if ('' !== $clean_url && preg_match('#(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([a-zA-Z0-9_-]{11})#', $clean_url, $m)) {
+        $embed_url = 'https://www.youtube-nocookie.com/embed/' . rawurlencode($m[1]) . '?rel=0&modestbranding=1';
+        echo '<iframe src="' . esc_url($embed_url) . '" title="' . esc_attr($alt) . '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="absolute inset-0 w-full h-full border-0"></iframe>';
+        echo '</div>';
+        return;
+    }
+
+    // 2. Vimeo -> player.vimeo.com con lazy loading.
+    if ('' !== $clean_url && preg_match('#vimeo\.com/(?:video/)?([0-9]+)#', $clean_url, $m)) {
+        $embed_url = 'https://player.vimeo.com/video/' . rawurlencode($m[1]) . '?dnt=1&title=0&byline=0&portrait=0';
+        echo '<iframe src="' . esc_url($embed_url) . '" title="' . esc_attr($alt) . '" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="absolute inset-0 w-full h-full border-0"></iframe>';
+        echo '</div>';
+        return;
+    }
+
+    // 3. Video directo ligero externo (.mp4 / .webm) con preload="metadata".
+    if ('' !== $clean_url && preg_match('/\.(mp4|webm)(\?.*)?$/i', $clean_url)) {
+        echo '<video controls playsinline preload="metadata" poster="' . esc_url($fallback_img_url) . '" class="w-full h-full object-cover">';
+        echo '<source src="' . esc_url($clean_url) . '" type="video/' . (false !== stripos($clean_url, '.webm') ? 'webm' : 'mp4') . '">';
+        echo '</video>';
+        echo '</div>';
+        return;
+    }
+
+    // 4. Fotografía externa HD (Google Drive / GitHub->jsDelivr / CDN) o respaldo del tema.
+    $img_url = '' !== $clean_url ? tattva_normalize_external_image_url($clean_url) : $fallback_img_url;
+    echo '<img src="' . esc_url($img_url) . '" alt="' . esc_attr($alt) . '" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]">';
+    echo '</div>';
 }

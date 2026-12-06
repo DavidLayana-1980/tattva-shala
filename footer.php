@@ -33,6 +33,7 @@ $whatsapp_general = tattva_whatsapp_url('Hola David, deseo recibir información 
                     <?php esc_html_e('Secciones', 'tattva-shala'); ?>
                 </h3>
                 <ul class="space-y-3 text-sm text-[#F4F1EA]/80">
+                    <li><a href="<?php echo esc_url(tattva_get_origen_url()); ?>" class="hover:text-[#B8865B] transition-colors">Origen · Acerca de mí</a></li>
                     <li><a href="<?php echo esc_url(home_url('/#sede')); ?>" class="hover:text-[#B8865B] transition-colors">Sede Guayaquil</a></li>
                     <li><a href="<?php echo esc_url(home_url('/#disciplinas')); ?>" class="hover:text-[#B8865B] transition-colors">Disciplinas &amp; Método</a></li>
                     <li><a href="<?php echo esc_url(home_url('/#en-ruta')); ?>" class="hover:text-[#B8865B] transition-colors">Próximas Rutas</a></li>

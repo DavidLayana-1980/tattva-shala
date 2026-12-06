@@ -71,19 +71,24 @@ $whatsapp_reserve  = tattva_whatsapp_url('Hola David, quisiera consultar horario
             </a>
 
             <!-- Zona 2: Enlaces de navegación principal -->
-            <nav aria-label="<?php esc_attr_e('Navegación principal', 'tattva-shala'); ?>" class="hidden lg:flex items-center gap-8 text-[13px] font-medium tracking-[0.04em]">
+            <nav aria-label="<?php esc_attr_e('Navegación principal', 'tattva-shala'); ?>" class="hidden lg:flex items-center gap-6 xl:gap-8 text-[13px] font-medium tracking-[0.04em]">
                 <?php if (has_nav_menu('primary')) : ?>
                     <?php
                     wp_nav_menu(
                         array(
                             'theme_location' => 'primary',
                             'container'      => false,
-                            'items_wrap'     => '<ul class="flex items-center gap-8">%3$s</ul>',
+                            'items_wrap'     => '<ul class="flex items-center gap-6 xl:gap-8">%3$s</ul>',
                             'depth'          => 1,
                         )
                     );
                     ?>
                 <?php else : ?>
+                    <?php
+                    $origen_url = tattva_get_origen_url();
+                    $is_origen  = is_page_template('page-origen.php');
+                    ?>
+                    <a href="<?php echo esc_url($origen_url); ?>" class="whitespace-nowrap shrink-0 py-1 border-b <?php echo $is_origen ? 'border-[#B8865B]' : 'border-transparent hover:border-[#B8865B]'; ?> transition-colors">Origen</a>
                     <a href="<?php echo esc_url(home_url('/#sede')); ?>" class="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:border-[#B8865B] transition-colors">Sede</a>
                     <a href="<?php echo esc_url(home_url('/#disciplinas')); ?>" class="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:border-[#B8865B] transition-colors">Disciplinas</a>
                     <a href="<?php echo esc_url(home_url('/#en-ruta')); ?>" class="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:border-[#B8865B] transition-colors">En Ruta</a>
@@ -121,6 +126,7 @@ $whatsapp_reserve  = tattva_whatsapp_url('Hola David, quisiera consultar horario
 
         <div id="mobile-nav-drawer" data-mobile-drawer class="hidden lg:hidden bg-[#F4F1EA] border-t border-hairline px-6 py-6 text-[#1C2226]">
             <nav class="flex flex-col divide-y divide-hairline">
+                <a href="<?php echo esc_url(tattva_get_origen_url()); ?>" class="py-3.5 text-base font-editorial">Origen · Acerca de mí</a>
                 <a href="<?php echo esc_url(home_url('/#sede')); ?>" class="py-3.5 text-base font-editorial">Sede Guayaquil</a>
                 <a href="<?php echo esc_url(home_url('/#disciplinas')); ?>" class="py-3.5 text-base font-editorial">Disciplinas</a>
                 <a href="<?php echo esc_url(home_url('/#en-ruta')); ?>" class="py-3.5 text-base font-editorial">En Ruta</a>
