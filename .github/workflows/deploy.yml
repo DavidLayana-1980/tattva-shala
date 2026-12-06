@@ -64,15 +64,14 @@ jobs:
           port: 21
           protocol: ftp
           local-dir: ./
-          # Si la cuenta FTP de Hostinger aterriza en public_html, usar shala/wp-content/themes/tattva-shala/
-          # Si aterriza en la raíz superior (/), anteponer public_html/
-          server-dir: shala/wp-content/themes/tattva-shala/
+          server-dir: public_html/shala/wp-content/themes/tattva-shala/
           dangerous-clean-slate: ${{ github.event_name == 'workflow_dispatch' && inputs.force_clean_slate == true }}
           log-level: verbose
           exclude: |
             **/.git*
             **/.git*/**
             **/.github/**
+            **/.vscode/**
             **/node_modules/**
             **/*.lnk
             **/.DS_Store
