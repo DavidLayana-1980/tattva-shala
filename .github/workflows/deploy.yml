@@ -18,7 +18,7 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./
-          server-dir: shala/wp-content/themes/tattva-shala/
+          server-dir: /public_html/shala/wp-content/themes/tattva-shala/
           exclude: |
             **/.git*
             **/.git*/**
