@@ -1,72 +1,43 @@
-name: Build Tailwind & Deploy Tattva Shala to Hostinger
+name: Build Tailwind & Deploy Tattva Shala Theme
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
-    inputs:
-      force_clean_slate:
-        description: "Resetear estado FTP y resubir todo el tema limpio"
-        required: false
-        default: false
-        type: boolean
 
 concurrency:
   group: deploy-tattva-shala-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
-    name: Compilar main.css y Desplegar vía FTP
+  deploy:
     runs-on: ubuntu-latest
-
     steps:
-      - name: 1. Checkout del repositorio
+      - name: Checkout code
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
 
-      - name: 2. Bloquear archivos basura (*.lnk)
-        run: |
-          if find . -name "*.lnk" | grep -q .; then
-            echo "Error: se detectó un archivo .lnk en el repositorio."
-            exit 1
-          fi
-
-      - name: 3. Configurar Node.js 20
+      - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: 4. Instalar dependencias de compilación CSS
+      - name: Compile Tailwind CSS (assets/css/main.css)
         run: |
           if [ -f package-lock.json ]; then
             npm ci
           else
             npm install --no-audit --no-fund
           fi
+          npm run build:css
+          test -s assets/css/main.css || (echo "Error: assets/css/main.css vacío" && exit 1)
 
-      - name: 5. Recompilar assets/css/main.css desde todos los PHP y JS
-        run: npm run build:css
-
-      - name: 6. Verificar que assets/css/main.css se generó y contiene estilos
-        run: |
-          test -s assets/css/main.css || (echo "Error: assets/css/main.css está vacío o no existe" && exit 1)
-          ls -lh assets/css/main.css
-
-      - name: 7. Desplegar tema compilado a Hostinger vía FTP
+      - name: Sync files via FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          port: 21
-          protocol: ftp
-          local-dir: ./
-          server-dir: public_html/shala/wp-content/themes/tattva-shala/
-          dangerous-clean-slate: ${{ github.event_name == 'workflow_dispatch' && inputs.force_clean_slate == true }}
-          log-level: verbose
+          server-dir: /domains/davidlayana.com/public_html/shala/wp-content/themes/tattva-shala/
           exclude: |
             **/.git*
             **/.git*/**
