@@ -19,6 +19,7 @@ jobs:
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./
           server-dir: shala/wp-content/themes/tattva-shala/
+          force: true
           exclude: |
             **/.git*
             **/.git*/**
