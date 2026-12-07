@@ -6,14 +6,14 @@
  * y manejadores privados para el Estudio de Redacción estilo Substack (page-redactar.php).
  *
  * @package Tattva_Shala
- * @version 2.3.1
+ * @version 2.4.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TATTVA_VERSION', '2.3.1' );
+define( 'TATTVA_VERSION', '2.4.0' );
 
 /**
  * 1. Configuración base del tema y soportes de WordPress.
@@ -365,6 +365,96 @@ function tattva_customize_register( $wp_customize ) {
 			)
 		);
 	}
+
+	// Sección Customizer: Redes Sociales (exclusivas para el Footer) y Membresía WooCommerce.
+	$wp_customize->add_section(
+		'tattva_social_commerce_settings',
+		array(
+			'title'       => __( 'Tattva Shala — Redes Sociales y Membresía', 'tattva-shala' ),
+			'priority'    => 38,
+			'description' => __( 'Las redes sociales se muestran de forma discreta y exclusiva en el pie de página para preservar intacta la estética del Hero.', 'tattva-shala' ),
+		)
+	);
+
+	$social_fields = array(
+		'tattva_social_instagram' => __( 'Instagram (URL completa)', 'tattva-shala' ),
+		'tattva_social_youtube'   => __( 'YouTube (URL del canal)', 'tattva-shala' ),
+		'tattva_social_tiktok'    => __( 'TikTok (URL completa)', 'tattva-shala' ),
+		'tattva_social_linkedin'  => __( 'LinkedIn (URL completa)', 'tattva-shala' ),
+	);
+
+	foreach ( $social_fields as $setting_id => $label ) {
+		$wp_customize->add_setting(
+			$setting_id,
+			array(
+				'default'           => '',
+				'sanitize_callback' => 'tattva_sanitize_external_url',
+			)
+		);
+		$wp_customize->add_control(
+			$setting_id,
+			array(
+				'label'   => $label,
+				'section' => 'tattva_social_commerce_settings',
+				'type'    => 'url',
+			)
+		);
+	}
+
+	$wp_customize->add_setting(
+		'tattva_wc_membership_product_id',
+		array(
+			'default'           => 0,
+			'sanitize_callback' => 'absint',
+		)
+	);
+	$wp_customize->add_control(
+		'tattva_wc_membership_product_id',
+		array(
+			'label'       => __( 'ID de Producto WooCommerce para Membresía (Sala Privada de Clases)', 'tattva-shala' ),
+			'description' => __( 'Opcional. Al comprar este producto en WooCommerce, el alumno desbloquea automáticamente las Clases Privadas.', 'tattva-shala' ),
+			'section'     => 'tattva_social_commerce_settings',
+			'type'        => 'number',
+		)
+	);
+
+	// Sección Customizer: Fotografías HD Externas para el Carrusel de Los Cinco Pilares.
+	$wp_customize->add_section(
+		'tattva_pillars_settings',
+		array(
+			'title'       => __( 'Tattva Shala — Imágenes de los 5 Pilares', 'tattva-shala' ),
+			'priority'    => 36,
+			'description' => __( 'Asigna una fotografía HD externa (Google Drive público, GitHub + jsDelivr o CDN) a cada pilar del carrusel sin ocupar espacio en Hostinger.', 'tattva-shala' ),
+		)
+	);
+
+	$pillar_labels = array(
+		1 => __( 'Pilar 01 · Abhyāsa (URL externa HD)', 'tattva-shala' ),
+		2 => __( 'Pilar 02 · Prāṇāyāma (URL externa HD)', 'tattva-shala' ),
+		3 => __( 'Pilar 03 · Viveka (URL externa HD)', 'tattva-shala' ),
+		4 => __( 'Pilar 04 · Sthira & Sukha (URL externa HD)', 'tattva-shala' ),
+		5 => __( 'Pilar 05 · Yātrā (URL externa HD)', 'tattva-shala' ),
+	);
+
+	foreach ( $pillar_labels as $p_num => $p_label ) {
+		$setting_id = 'tattva_pillar_' . $p_num . '_image_url';
+		$wp_customize->add_setting(
+			$setting_id,
+			array(
+				'default'           => '',
+				'sanitize_callback' => 'tattva_sanitize_external_url',
+			)
+		);
+		$wp_customize->add_control(
+			$setting_id,
+			array(
+				'label'       => $p_label,
+				'description' => __( 'Admite enlace compartido de Google Drive (se convierte automáticamente a HD), GitHub blob o URL directa.', 'tattva-shala' ),
+				'section'     => 'tattva_pillars_settings',
+				'type'        => 'url',
+			)
+		);
+	}
 }
 add_action( 'customize_register', 'tattva_customize_register' );
 
@@ -462,13 +552,16 @@ add_action( 'add_meta_boxes', 'tattva_register_meta_boxes' );
 function tattva_render_libro_fuente_metabox( $post ) {
 	wp_nonce_field( 'tattva_save_libro_fuente_meta', 'tattva_libro_fuente_nonce' );
 
-	$code      = get_post_meta( $post->ID, '_tattva_book_code', true );
-	$author    = get_post_meta( $post->ID, '_tattva_book_author', true );
-	$shelf     = get_post_meta( $post->ID, '_tattva_book_shelf', true ) ?: 'clasicos';
-	$pdf_url   = get_post_meta( $post->ID, '_tattva_book_pdf_url', true );
-	$cover_url = get_post_meta( $post->ID, '_tattva_book_cover_url', true );
-	$status    = get_post_meta( $post->ID, '_tattva_book_status', true );
-	$preview   = tattva_get_book_cover_url( $post->ID );
+	$code        = get_post_meta( $post->ID, '_tattva_book_code', true );
+	$author      = get_post_meta( $post->ID, '_tattva_book_author', true );
+	$shelf       = get_post_meta( $post->ID, '_tattva_book_shelf', true ) ?: 'clasicos';
+	$pdf_url     = get_post_meta( $post->ID, '_tattva_book_pdf_url', true );
+	$cover_url   = get_post_meta( $post->ID, '_tattva_book_cover_url', true );
+	$status      = get_post_meta( $post->ID, '_tattva_book_status', true );
+	$wc_prod_id  = absint( get_post_meta( $post->ID, '_tattva_book_wc_product_id', true ) );
+	$formats     = get_post_meta( $post->ID, '_tattva_book_formats', true );
+	$price_label = get_post_meta( $post->ID, '_tattva_book_price_label', true );
+	$preview     = tattva_get_book_cover_url( $post->ID );
 	?>
 	<table class="form-table" role="presentation">
 		<tr>
@@ -499,10 +592,10 @@ function tattva_render_libro_fuente_metabox( $post ) {
 			</td>
 		</tr>
 		<tr>
-			<th><label for="tattva_book_pdf_url"><?php esc_html_e( 'URL externa del PDF', 'tattva-shala' ); ?></label></th>
+			<th><label for="tattva_book_pdf_url"><?php esc_html_e( 'URL externa del PDF (acceso libre)', 'tattva-shala' ); ?></label></th>
 			<td>
 				<input type="url" id="tattva_book_pdf_url" name="tattva_book_pdf_url" value="<?php echo esc_url( $pdf_url ); ?>" class="large-text" placeholder="https://drive.google.com/file/d/... o https://cdn.jsdelivr.net/gh/.../libro.pdf">
-				<p class="description">Acepta enlaces públicos de Google Drive, GitHub + jsDelivr o Internet Archive. Se enlaza externamente sin ocupar espacio en Hostinger.</p>
+				<p class="description">Para obras gratuitas (Estante I). Acepta Google Drive público, GitHub + jsDelivr o Internet Archive.</p>
 			</td>
 		</tr>
 		<tr>
@@ -515,6 +608,54 @@ function tattva_render_libro_fuente_metabox( $post ) {
 						<img src="<?php echo esc_url( $preview ); ?>" alt="" referrerpolicy="no-referrer" style="max-height: 150px; width: auto; border: 1px solid #dcdcde; padding: 4px; background: #fff;">
 					</div>
 				<?php endif; ?>
+			</td>
+		</tr>
+		<tr>
+			<th colspan="2" style="padding-bottom:0;">
+				<hr>
+				<h4 style="margin:10px 0 4px;"><?php esc_html_e( 'Venta Directa Open Source (Estante II · WooCommerce Descargable PDF / EPUB)', 'tattva-shala' ); ?></h4>
+			</th>
+		</tr>
+		<tr>
+			<th><label for="tattva_book_wc_product_id"><?php esc_html_e( 'Producto WooCommerce vinculado', 'tattva-shala' ); ?></label></th>
+			<td>
+				<?php if ( post_type_exists( 'product' ) ) : ?>
+					<?php
+					$wc_products = get_posts(
+						array(
+							'post_type'      => 'product',
+							'post_status'    => 'publish',
+							'posts_per_page' => 50,
+							'orderby'        => 'title',
+							'order'          => 'ASC',
+						)
+					);
+					?>
+					<select id="tattva_book_wc_product_id" name="tattva_book_wc_product_id">
+						<option value="0">— Sin producto WooCommerce (solo consulta o WhatsApp) —</option>
+						<?php foreach ( $wc_products as $prod ) : ?>
+							<option value="<?php echo esc_attr( (string) $prod->ID ); ?>" <?php selected( $wc_prod_id, (int) $prod->ID ); ?>>
+								<?php echo esc_html( $prod->post_title . ' (ID #' . $prod->ID . ')' ); ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+					<p class="description">Vincula un producto Virtual + Descargable de WooCommerce con tus archivos PDF y EPUB (Kindle) y límite automático de 3 descargas.</p>
+				<?php else : ?>
+					<input type="number" min="0" id="tattva_book_wc_product_id" name="tattva_book_wc_product_id" value="<?php echo esc_attr( (string) $wc_prod_id ); ?>" class="small-text">
+					<p class="description">Cuando actives WooCommerce (gratuito, GPL), aquí aparecerá automáticamente el selector de productos digitales.</p>
+				<?php endif; ?>
+			</td>
+		</tr>
+		<tr>
+			<th><label for="tattva_book_formats"><?php esc_html_e( 'Formatos incluidos', 'tattva-shala' ); ?></label></th>
+			<td>
+				<input type="text" id="tattva_book_formats" name="tattva_book_formats" value="<?php echo esc_attr( $formats ); ?>" class="regular-text" placeholder="PDF Alta Resolución · EPUB (Kindle)">
+			</td>
+		</tr>
+		<tr>
+			<th><label for="tattva_book_price_label"><?php esc_html_e( 'Precio referencial (si aún no vinculas WooCommerce)', 'tattva-shala' ); ?></label></th>
+			<td>
+				<input type="text" id="tattva_book_price_label" name="tattva_book_price_label" value="<?php echo esc_attr( $price_label ); ?>" class="regular-text" placeholder="USD $12 · Edición digital">
 			</td>
 		</tr>
 	</table>
@@ -555,6 +696,15 @@ function tattva_save_libro_fuente_meta( $post_id ) {
 	if ( isset( $_POST['tattva_book_cover_url'] ) ) {
 		$cover_url = tattva_sanitize_external_url( wp_unslash( $_POST['tattva_book_cover_url'] ) );
 		update_post_meta( $post_id, '_tattva_book_cover_url', $cover_url );
+	}
+	if ( isset( $_POST['tattva_book_wc_product_id'] ) ) {
+		update_post_meta( $post_id, '_tattva_book_wc_product_id', absint( $_POST['tattva_book_wc_product_id'] ) );
+	}
+	if ( isset( $_POST['tattva_book_formats'] ) ) {
+		update_post_meta( $post_id, '_tattva_book_formats', sanitize_text_field( wp_unslash( $_POST['tattva_book_formats'] ) ) );
+	}
+	if ( isset( $_POST['tattva_book_price_label'] ) ) {
+		update_post_meta( $post_id, '_tattva_book_price_label', sanitize_text_field( wp_unslash( $_POST['tattva_book_price_label'] ) ) );
 	}
 }
 add_action( 'save_post_libro_fuente', 'tattva_save_libro_fuente_meta' );
@@ -1179,3 +1329,73 @@ function tattva_render_external_field_media( $raw_url, $alt, $fallback_img_url, 
 	echo '<img src="' . esc_url( $img_url ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]">';
 	echo '</div>';
 }
+
+/**
+ * Devuelve las redes sociales configuradas para el pie de página (exclusivo Footer).
+ */
+function tattva_get_social_links() {
+	$links = array();
+
+	$map = array(
+		'instagram' => array(
+			'label' => 'Instagram',
+			'url'   => get_theme_mod( 'tattva_social_instagram', '' ),
+		),
+		'youtube'   => array(
+			'label' => 'YouTube',
+			'url'   => get_theme_mod( 'tattva_social_youtube', '' ),
+		),
+		'tiktok'    => array(
+			'label' => 'TikTok',
+			'url'   => get_theme_mod( 'tattva_social_tiktok', '' ),
+		),
+		'linkedin'  => array(
+			'label' => 'LinkedIn',
+			'url'   => get_theme_mod( 'tattva_social_linkedin', '' ),
+		),
+	);
+
+	foreach ( $map as $key => $item ) {
+		$clean = tattva_sanitize_external_url( $item['url'] );
+		if ( '' !== $clean ) {
+			$links[ $key ] = array(
+				'label' => $item['label'],
+				'url'   => $clean,
+			);
+		}
+	}
+
+	$wa = tattva_get_whatsapp_number();
+	if ( ! empty( $wa ) ) {
+		$links['whatsapp'] = array(
+			'label' => 'WhatsApp',
+			'url'   => tattva_whatsapp_url( 'Hola David, te escribo desde Tattva Shala.' ),
+		);
+	}
+
+	return $links;
+}
+
+/**
+ * Devuelve la imagen HD de cada uno de Los Cinco Pilares (Customizador externo Drive/jsDelivr o respaldo local).
+ *
+ * @param int    $pillar_index      Índice 1..5 del pilar.
+ * @param string $fallback_filename Archivo local de respaldo dentro de assets/images/.
+ * @return string
+ */
+function tattva_get_pillar_image_url( $pillar_index, $fallback_filename ) {
+	$raw_url = get_theme_mod( 'tattva_pillar_' . absint( $pillar_index ) . '_image_url', '' );
+	if ( ! empty( $raw_url ) ) {
+		$normalized = tattva_normalize_external_image_url( $raw_url );
+		if ( '' !== $normalized ) {
+			return $normalized;
+		}
+	}
+	return get_template_directory_uri() . '/assets/images/' . ltrim( (string) $fallback_filename, '/' );
+}
+
+/**
+ * 10. Carga de módulos especializados (Inmersiones + Geolocalizador + Clases + WooCommerce Digital).
+ */
+require_once get_template_directory() . '/inc/itinerario-y-ubicacion.php';
+require_once get_template_directory() . '/inc/clases-y-libreria.php';

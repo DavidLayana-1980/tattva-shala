@@ -120,11 +120,61 @@ $practices = array(
 );
 
 $pillars = array(
-	array( '01', 'अभ्यास', 'Abhyāsa', 'Constancia sin prisa', 'La práctica real se consolida cuando el esfuerzo se sostiene durante años, con respeto hacia el propio proceso fisiológico.', 'Yoga Sūtra I.14' ),
-	array( '02', 'प्राणायाम', 'Prāṇāyāma', 'Arquitectura del aliento', 'Antes de forzar una forma externa, estudiamos la mecánica del diafragma y la pausa entre inhalación y exhalación.', 'Yoga Sūtra II.49' ),
-	array( '03', 'विवेक', 'Viveka', 'Discernimiento técnico', 'Comprender la diferencia entre un límite óseo, una restricción muscular y un hábito mental repetido.', 'Yoga Sūtra II.26' ),
-	array( '04', 'स्थिर सुख', 'Sthira & Sukha', 'Firmeza y espacio', 'La postura nace en el punto exacto donde coexisten integridad estructural y quietud libre de tensión reactiva.', 'Yoga Sūtra II.46' ),
-	array( '05', 'यात्रा', 'Yātrā', 'La práctica en camino', 'Tanto en Guayaquil como en los Andes o la India, el viaje depura la atención hasta volver a lo esencial.', 'Tradición Itinerante' ),
+	array(
+		'index'        => 1,
+		'number'       => '01',
+		'devanagari'   => 'अभ्यास',
+		'title'        => 'Abhyāsa',
+		'subtitle'     => 'Constancia sin prisa',
+		'body'         => 'La práctica real se consolida cuando el esfuerzo se sostiene durante años, con respeto hacia el propio proceso fisiológico.',
+		'reference'    => 'Yoga Sūtra I.14',
+		'fallback_img' => 'hero-shala.jpg',
+		'alt'          => 'Abhyāsa — Constancia sostenida en la práctica matinal de yoga tradicional',
+	),
+	array(
+		'index'        => 2,
+		'number'       => '02',
+		'devanagari'   => 'प्राणायाम',
+		'title'        => 'Prāṇāyāma',
+		'subtitle'     => 'Arquitectura del aliento',
+		'body'         => 'Antes de forzar una forma externa, estudiamos la mecánica del diafragma y la pausa entre inhalación y exhalación.',
+		'reference'    => 'Yoga Sūtra II.49',
+		'fallback_img' => 'biblioteca-textos.jpg',
+		'alt'          => 'Prāṇāyāma — Estudio de la mecánica respiratoria y fuentes clásicas',
+	),
+	array(
+		'index'        => 3,
+		'number'       => '03',
+		'devanagari'   => 'विवेक',
+		'title'        => 'Viveka',
+		'subtitle'     => 'Discernimiento técnico',
+		'body'         => 'Comprender la diferencia entre un límite óseo, una restricción muscular y un hábito mental repetido.',
+		'reference'    => 'Yoga Sūtra II.26',
+		'fallback_img' => 'practica-biomecanica.jpg',
+		'alt'          => 'Viveka — Discernimiento técnico y biomecánica articular en la postura',
+	),
+	array(
+		'index'        => 4,
+		'number'       => '04',
+		'devanagari'   => 'स्थिर सुख',
+		'title'        => 'Sthira & Sukha',
+		'subtitle'     => 'Firmeza y espacio',
+		'body'         => 'La postura nace en el punto exacto donde coexisten integridad estructural y quietud libre de tensión reactiva.',
+		'reference'    => 'Yoga Sūtra II.46',
+		'fallback_img' => 'sede-guayaquil.jpg',
+		'alt'          => 'Sthira y Sukha — Estabilidad estructural y espacio en la sala de práctica',
+	),
+	array(
+		'index'        => 5,
+		'number'       => '05',
+		'devanagari'   => 'यात्रा',
+		'title'        => 'Yātrā',
+		'subtitle'     => 'La práctica en camino',
+		'body'         => 'Tanto en Guayaquil como en los Andes o la India, el viaje depura la atención hasta volver a lo esencial.',
+		'reference'    => 'Tradición Itinerante',
+		'fallback_img' => 'valle-sagrado.jpg',
+		'alt'          => 'Yātrā — Práctica itinerante en los Andes e inmersiones de silencio',
+	),
 );
 
 // Consultas dinámicas para los dos estantes del CPT libro_fuente.
@@ -344,53 +394,256 @@ $estante_obra_propia = new WP_Query(
 		</div>
 	</section>
 
-	<!-- C.3 Módulos de Conversión para Instructor Itinerante -->
+	<!-- C.3 Módulos de Conversión para Instructor Itinerante (Activas vs. Archivo Histórico Automático) -->
+	<?php
+	$inmersiones_split = function_exists( 'tattva_get_inmersiones_split' ) ? tattva_get_inmersiones_split() : array(
+		'activas'    => array(),
+		'realizadas' => array(),
+	);
+	$imm_activas       = $inmersiones_split['activas'];
+	$imm_realizadas    = $inmersiones_split['realizadas'];
+	$live_location     = function_exists( 'tattva_get_current_itinerant_location' ) ? tattva_get_current_itinerant_location() : 'Guayaquil, Ecuador';
+	?>
 	<section id="en-ruta" class="bg-[#F4F1EA] border-b border-hairline">
 		<div class="max-w-[1280px] mx-auto px-6 md:px-10 py-20 md:py-28">
-			<div class="pb-12 border-b border-hairline">
-				<p class="text-xs tracking-[0.14em] text-[#526670] mb-3">Calendario de Instructor Itinerante · Cupos Actualizados</p>
-				<h2 class="font-editorial font-normal text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.08] text-[#1C2226]">Próximas Rutas e Inmersiones</h2>
+			<div class="pb-12 border-b border-hairline flex flex-col md:flex-row md:items-end justify-between gap-6">
+				<div>
+					<p class="text-xs tracking-[0.14em] text-[#526670] mb-3">Calendario de Instructor Itinerante · Cupos en Tiempo Real</p>
+					<h2 class="font-editorial font-normal text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.08] text-[#1C2226]">Próximas Rutas e Inmersiones</h2>
+				</div>
+
+				<!-- Indicador discreto de geolocalización itinerante automática -->
+				<div class="md:text-right border-t md:border-t-0 pt-4 md:pt-0 border-hairline">
+					<p class="text-[11px] uppercase tracking-[0.14em] text-[#526670]">Ubicación actual en ruta</p>
+					<p class="mt-1 font-editorial text-xl text-[#1C2226]"><?php echo esc_html( $live_location ); ?></p>
+				</div>
 			</div>
 
-			<article class="mt-12 grid grid-cols-1 lg:grid-cols-12 border border-hairline bg-[#EBE6DC] reveal-section">
-				<div class="lg:col-span-7 min-h-[320px] bg-[#1C2226] overflow-hidden">
-					<img src="<?php echo esc_url( $img_base . 'valle-sagrado.jpg' ); ?>" alt="Valle Sagrado, Perú" loading="lazy" class="w-full h-full object-cover">
+			<!-- Bloque 1: Inmersiones Activas / Próximas -->
+			<?php if ( ! empty( $imm_activas ) ) : ?>
+				<div class="mt-12 space-y-10">
+					<?php foreach ( $imm_activas as $imm ) : ?>
+						<article class="grid grid-cols-1 lg:grid-cols-12 border border-hairline bg-[#EBE6DC] reveal-section">
+							<div class="lg:col-span-7 min-h-[320px] bg-[#1C2226] overflow-hidden">
+								<img
+									src="<?php echo esc_url( $imm['cover_url'] ); ?>"
+									alt="<?php echo esc_attr( $imm['title'] ); ?>"
+									loading="lazy"
+									decoding="async"
+									referrerpolicy="no-referrer"
+									class="w-full h-full object-cover"
+								>
+							</div>
+							<div class="lg:col-span-5 p-7 md:p-10 flex flex-col justify-between">
+								<div>
+									<p class="text-xs text-[#526670]">
+										<span class="<?php echo $imm['is_full'] ? 'text-[#526670]' : 'text-[#B8865B]'; ?> font-medium">
+											<?php echo $imm['is_full'] ? esc_html__( 'Cupo Completo', 'tattva-shala' ) : esc_html__( 'Próxima Inmersión', 'tattva-shala' ); ?>
+										</span>
+										<span aria-hidden="true"> · </span>
+										<span><?php echo esc_html( $imm['location'] ); ?></span>
+									</p>
+									<p class="mt-1.5 text-xs text-[#526670] tabular-nums"><?php echo esc_html( $imm['date_label'] ); ?></p>
+									<h3 class="mt-3 font-editorial text-3xl text-[#1C2226] leading-tight"><?php echo esc_html( $imm['title'] ); ?></h3>
+									<?php if ( ! empty( $imm['excerpt'] ) ) : ?>
+										<p class="mt-4 text-[15px] leading-[1.7] text-[#1C2226]/90"><?php echo esc_html( $imm['excerpt'] ); ?></p>
+									<?php endif; ?>
+								</div>
+
+								<div class="mt-8 pt-6 border-t border-hairline space-y-5">
+									<div>
+										<div class="flex justify-between text-xs mb-2 tabular-nums">
+											<span class="font-medium text-[#1C2226]">
+												<?php
+												if ( $imm['is_full'] ) {
+													esc_html_e( 'Cupos agotados · Grupo cerrado', 'tattva-shala' );
+												} else {
+													printf(
+														/* translators: 1: spots available, 2: total spots */
+														esc_html__( '%1$d de %2$d cupos disponibles', 'tattva-shala' ),
+														(int) $imm['spots_avail'],
+														(int) $imm['spots_total']
+													);
+												}
+												?>
+											</span>
+											<span class="text-[#526670]"><?php echo esc_html( $imm['spots_booked'] . '/' . $imm['spots_total'] ); ?> inscritos</span>
+										</div>
+										<div class="w-full h-1 bg-[#1C2226]/12">
+											<div class="h-full <?php echo $imm['is_full'] ? 'bg-[#526670]' : 'bg-[#B8865B]'; ?>" style="width: <?php echo esc_attr( (string) $imm['percent'] ); ?>%;"></div>
+										</div>
+									</div>
+
+									<?php if ( $imm['is_full'] ) : ?>
+										<button
+											type="button"
+											disabled
+											aria-disabled="true"
+											class="w-full inline-flex items-center justify-center px-6 py-3.5 border border-hairline bg-[#F4F1EA]/70 text-[#526670] text-[13px] font-medium cursor-not-allowed select-none"
+										>
+											<?php esc_html_e( 'Cupo Completo', 'tattva-shala' ); ?>
+										</button>
+									<?php else : ?>
+										<a
+											href="<?php echo tattva_whatsapp_url( $imm['wa_msg'] ); ?>"
+											target="_blank"
+											rel="noopener noreferrer"
+											class="w-full inline-flex items-center justify-center px-6 py-3.5 bg-[#1C2226] text-[#F4F1EA] text-[13px] font-medium hover:bg-[#B8865B] transition-colors"
+										>
+											<?php esc_html_e( 'Asegurar cupo vía WhatsApp', 'tattva-shala' ); ?>
+										</a>
+									<?php endif; ?>
+								</div>
+							</div>
+						</article>
+					<?php endforeach; ?>
 				</div>
-				<div class="lg:col-span-5 p-7 md:p-10 flex flex-col justify-between">
-					<div>
-						<p class="text-xs text-[#526670]"><span class="text-[#B8865B] font-medium">Próxima Inmersión</span> · Valle Sagrado, Perú</p>
-						<h3 class="mt-3 font-editorial text-3xl text-[#1C2226] leading-tight">Inmersión Andina: Ashtanga, Biomecánica y Silencio</h3>
-						<p class="mt-4 text-[15px] leading-[1.7] text-[#1C2226]/90">
-							Siete mañanas de práctica ininterrumpida a 2.870 metros de altitud. Mysore diario, laboratorio de columna y Vipassana al atardecer.
+			<?php else : ?>
+				<?php $fallback_is_full = $spots_available <= 0; ?>
+				<!-- Respaldo editorial inicial hasta crear inmersiones en WP Admin → Inmersiones & Rutas -->
+				<article class="mt-12 grid grid-cols-1 lg:grid-cols-12 border border-hairline bg-[#EBE6DC] reveal-section">
+					<div class="lg:col-span-7 min-h-[320px] bg-[#1C2226] overflow-hidden">
+						<img src="<?php echo esc_url( $img_base . 'valle-sagrado.jpg' ); ?>" alt="Valle Sagrado, Perú" loading="lazy" class="w-full h-full object-cover">
+					</div>
+					<div class="lg:col-span-5 p-7 md:p-10 flex flex-col justify-between">
+						<div>
+							<p class="text-xs text-[#526670]">
+								<span class="<?php echo $fallback_is_full ? 'text-[#526670]' : 'text-[#B8865B]'; ?> font-medium">
+									<?php echo $fallback_is_full ? esc_html__( 'Cupo Completo', 'tattva-shala' ) : esc_html__( 'Próxima Inmersión', 'tattva-shala' ); ?>
+								</span> · Valle Sagrado, Perú
+							</p>
+							<h3 class="mt-3 font-editorial text-3xl text-[#1C2226] leading-tight">Inmersión Andina: Ashtanga, Biomecánica y Silencio</h3>
+							<p class="mt-4 text-[15px] leading-[1.7] text-[#1C2226]/90">
+								Siete mañanas de práctica ininterrumpida a 2.870 metros de altitud. Mysore diario, laboratorio de columna y Vipassana al atardecer.
+							</p>
+						</div>
+
+						<div class="mt-8 pt-6 border-t border-hairline space-y-5">
+							<div>
+								<div class="flex justify-between text-xs mb-2 tabular-nums">
+									<span class="font-medium text-[#1C2226]">
+										<?php
+										if ( $fallback_is_full ) {
+											esc_html_e( 'Cupos agotados · Grupo cerrado', 'tattva-shala' );
+										} else {
+											printf(
+												/* translators: 1: spots available, 2: total spots */
+												esc_html__( '%1$d de %2$d cupos disponibles', 'tattva-shala' ),
+												$spots_available,
+												$spots_total
+											);
+										}
+										?>
+									</span>
+									<span class="text-[#526670]"><?php echo esc_html( $spots_occupied . '/' . $spots_total ); ?> inscritos</span>
+								</div>
+								<div class="w-full h-1 bg-[#1C2226]/12">
+									<div class="h-full <?php echo $fallback_is_full ? 'bg-[#526670]' : 'bg-[#B8865B]'; ?>" style="width: <?php echo esc_attr( (string) $spots_percent ); ?>%;"></div>
+								</div>
+							</div>
+
+							<?php if ( $fallback_is_full ) : ?>
+								<button
+									type="button"
+									disabled
+									aria-disabled="true"
+									class="w-full inline-flex items-center justify-center px-6 py-3.5 border border-hairline bg-[#F4F1EA]/70 text-[#526670] text-[13px] font-medium cursor-not-allowed select-none"
+								>
+									<?php esc_html_e( 'Cupo Completo', 'tattva-shala' ); ?>
+								</button>
+							<?php else : ?>
+								<a href="<?php echo tattva_whatsapp_url( 'Hola David, quiero asegurar mi cupo para el retiro en Valle Sagrado, Perú.' ); ?>" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center px-6 py-3.5 bg-[#1C2226] text-[#F4F1EA] text-[13px] font-medium hover:bg-[#B8865B] transition-colors">
+									<?php esc_html_e( 'Asegurar cupo vía WhatsApp', 'tattva-shala' ); ?>
+								</a>
+							<?php endif; ?>
+						</div>
+					</div>
+				</article>
+			<?php endif; ?>
+
+			<!-- Bloque 2: Archivo Histórico Automático (Inmersiones cuya fecha de finalización ya pasó) -->
+			<?php if ( ! empty( $imm_realizadas ) ) : ?>
+				<div id="archivo-inmersiones" class="mt-20 pt-14 border-t border-hairline">
+					<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 border-b border-hairline">
+						<div>
+							<p class="text-xs tracking-[0.14em] text-[#526670] mb-2">Memoria de Ruta · Registro Histórico</p>
+							<h3 class="font-editorial font-normal text-3xl md:text-4xl text-[#1C2226]">Inmersiones Realizadas / Archivo</h3>
+						</div>
+						<p class="text-xs text-[#526670] max-w-md">
+							Crónicas, agradecimientos y registro fotográfico externo de las inmersiones concluidas.
 						</p>
 					</div>
 
-					<div class="mt-8 pt-6 border-t border-hairline space-y-5">
-						<div>
-							<div class="flex justify-between text-xs mb-2 tabular-nums">
-								<span class="font-medium text-[#1C2226]">
-									<?php
-									printf(
-										/* translators: 1: spots available, 2: total spots */
-										esc_html__( '%1$d de %2$d cupos disponibles', 'tattva-shala' ),
-										$spots_available,
-										$spots_total
-									);
-									?>
-								</span>
-								<span class="text-[#526670]"><?php echo esc_html( $spots_occupied . '/' . $spots_total ); ?> reservados</span>
-							</div>
-							<div class="w-full h-1 bg-[#1C2226]/12">
-								<div class="h-full bg-[#B8865B]" style="width: <?php echo esc_attr( (string) $spots_percent ); ?>%;"></div>
-							</div>
-						</div>
+					<div class="mt-10 space-y-12">
+						<?php foreach ( $imm_realizadas as $past ) : ?>
+							<article class="bg-[#EBE6DC] border border-hairline p-7 md:p-10">
+								<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+									<div class="lg:col-span-5">
+										<div class="aspect-[4/3] bg-[#1C2226] overflow-hidden">
+											<img
+												src="<?php echo esc_url( $past['cover_url'] ); ?>"
+												alt="<?php echo esc_attr( $past['title'] ); ?>"
+												loading="lazy"
+												decoding="async"
+												referrerpolicy="no-referrer"
+												class="w-full h-full object-cover"
+											>
+										</div>
+									</div>
 
-						<a href="<?php echo tattva_whatsapp_url( 'Hola David, quiero asegurar mi cupo para el retiro en Valle Sagrado, Perú.' ); ?>" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center px-6 py-3.5 bg-[#1C2226] text-[#F4F1EA] text-[13px] font-medium hover:bg-[#B8865B] transition-colors">
-							<?php esc_html_e( 'Asegurar cupo vía WhatsApp', 'tattva-shala' ); ?>
-						</a>
+									<div class="lg:col-span-7">
+										<p class="text-xs text-[#526670] tabular-nums">
+											<span class="text-[#B8865B] font-medium"><?php esc_html_e( 'Inmersión Realizada', 'tattva-shala' ); ?></span>
+											<span aria-hidden="true"> · </span>
+											<span><?php echo esc_html( $past['location'] ); ?></span>
+											<span aria-hidden="true"> · </span>
+											<span><?php echo esc_html( $past['date_label'] ); ?></span>
+										</p>
+										<h4 class="mt-2 font-editorial text-3xl text-[#1C2226] leading-snug"><?php echo esc_html( $past['title'] ); ?></h4>
+
+										<?php if ( ! empty( $past['chronicle'] ) ) : ?>
+											<div class="mt-4 text-sm leading-[1.8] text-[#1C2226]/90 space-y-3">
+												<?php echo wp_kses_post( wpautop( esc_html( $past['chronicle'] ) ) ); ?>
+											</div>
+										<?php elseif ( ! empty( $past['excerpt'] ) ) : ?>
+											<p class="mt-4 text-sm leading-[1.8] text-[#1C2226]/90"><?php echo esc_html( $past['excerpt'] ); ?></p>
+										<?php endif; ?>
+
+										<?php if ( ! empty( $past['thanks'] ) ) : ?>
+											<div class="mt-6 pt-5 border-t border-hairline">
+												<p class="text-[11px] uppercase tracking-[0.12em] text-[#526670] mb-1.5"><?php esc_html_e( 'Agradecimientos', 'tattva-shala' ); ?></p>
+												<p class="font-editorial italic text-base leading-[1.6] text-[#1C2226]">
+													<?php echo nl2br( esc_html( $past['thanks'] ) ); ?>
+												</p>
+											</div>
+										<?php endif; ?>
+									</div>
+								</div>
+
+								<?php if ( ! empty( $past['gallery'] ) ) : ?>
+									<div class="mt-8 pt-8 border-t border-hairline">
+										<p class="text-[11px] uppercase tracking-[0.14em] text-[#526670] mb-4"><?php esc_html_e( 'Galería Gráfica de Campo', 'tattva-shala' ); ?></p>
+										<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+											<?php foreach ( $past['gallery'] as $g_index => $g_url ) : ?>
+												<div>
+													<?php
+													tattva_render_external_field_media(
+														$g_url,
+														sprintf( '%s — Registro %d', $past['title'], $g_index + 1 ),
+														$past['cover_url'],
+														'aspect-[4/3]'
+													);
+													?>
+												</div>
+											<?php endforeach; ?>
+										</div>
+									</div>
+								<?php endif; ?>
+							</article>
+						<?php endforeach; ?>
 					</div>
 				</div>
-			</article>
+			<?php endif; ?>
 		</div>
 	</section>
 
@@ -410,17 +663,37 @@ $estante_obra_propia = new WP_Query(
 		<div data-pillars-viewport class="w-full overflow-hidden pl-6 md:pl-[max(2.5rem,calc((100vw-1280px)/2+2.5rem))] pr-6 cursor-grab select-none">
 			<div data-pillars-track class="flex items-stretch gap-6 w-max pr-16">
 				<?php foreach ( $pillars as $p ) : ?>
-					<article data-pillar-card class="w-[310px] sm:w-[370px] md:w-[410px] shrink-0 bg-[#F4F1EA] border border-hairline p-8 flex flex-col justify-between min-h-[360px]">
+					<?php
+					$pillar_img_url = function_exists( 'tattva_get_pillar_image_url' )
+						? tattva_get_pillar_image_url( $p['index'], $p['fallback_img'] )
+						: $img_base . $p['fallback_img'];
+					?>
+					<article data-pillar-card class="group w-[310px] sm:w-[370px] md:w-[410px] shrink-0 bg-[#F4F1EA] border border-hairline flex flex-col justify-between overflow-hidden">
 						<div>
-							<div class="flex items-center justify-between pb-5 border-b border-hairline">
-								<span class="font-editorial text-2xl text-[#B8865B] tabular-nums"><?php echo esc_html( $p[0] ); ?></span>
-								<span lang="sa" class="font-devanagari text-sm text-[#526670]"><?php echo esc_html( $p[1] ); ?></span>
+							<div class="aspect-[16/10] bg-[#1C2226] border-b border-hairline overflow-hidden">
+								<img
+									src="<?php echo esc_url( $pillar_img_url ); ?>"
+									alt="<?php echo esc_attr( $p['alt'] ); ?>"
+									loading="lazy"
+									decoding="async"
+									referrerpolicy="no-referrer"
+									draggable="false"
+									class="w-full h-full object-cover object-center pointer-events-none select-none transition-transform duration-700 group-hover:scale-[1.03]"
+								>
 							</div>
-							<h3 class="mt-6 font-editorial text-3xl text-[#1C2226]"><?php echo esc_html( $p[2] ); ?></h3>
-							<p class="mt-1 text-xs text-[#526670]"><?php echo esc_html( $p[3] ); ?></p>
-							<p class="mt-5 text-sm leading-[1.75] text-[#1C2226]/85"><?php echo esc_html( $p[4] ); ?></p>
+							<div class="p-7 md:p-8 pb-0">
+								<div class="flex items-center justify-between pb-4 border-b border-hairline">
+									<span class="font-editorial text-2xl text-[#B8865B] tabular-nums"><?php echo esc_html( $p['number'] ); ?></span>
+									<span lang="sa" class="font-devanagari text-sm text-[#526670]"><?php echo esc_html( $p['devanagari'] ); ?></span>
+								</div>
+								<h3 class="mt-5 font-editorial text-3xl text-[#1C2226]"><?php echo esc_html( $p['title'] ); ?></h3>
+								<p class="mt-1 text-xs text-[#526670]"><?php echo esc_html( $p['subtitle'] ); ?></p>
+								<p class="mt-4 text-sm leading-[1.75] text-[#1C2226]/85"><?php echo esc_html( $p['body'] ); ?></p>
+							</div>
 						</div>
-						<p class="mt-8 pt-4 border-t border-hairline font-editorial italic text-sm text-[#1C2226]"><?php echo esc_html( $p[5] ); ?></p>
+						<div class="px-7 md:px-8 pb-7 md:pb-8 pt-6">
+							<p class="pt-4 border-t border-hairline font-editorial italic text-sm text-[#1C2226]"><?php echo esc_html( $p['reference'] ); ?></p>
+						</div>
 					</article>
 				<?php endforeach; ?>
 			</div>
@@ -437,7 +710,7 @@ $estante_obra_propia = new WP_Query(
 		</div>
 	</section>
 
-	<!-- E. Librería de Autor Dinámica (CPT libro_fuente + PDFs Externos) -->
+	<!-- E. Librería de Autor Dinámica (CPT libro_fuente + PDFs Externos + Comercio Digital Open Source) -->
 	<section id="biblioteca" class="bg-[#F4F1EA] border-b border-hairline">
 		<div class="max-w-[1280px] mx-auto px-6 md:px-10 py-20 md:py-28">
 			<div class="pb-12 border-b border-hairline">
@@ -537,9 +810,12 @@ $estante_obra_propia = new WP_Query(
 				</div>
 			</div>
 
-			<!-- Estante II: Obra Propia (David Layana) -->
+			<!-- Estante II: Obra Propia (David Layana) · Edición Digital PDF & EPUB (Kindle) -->
 			<div class="mt-16">
-				<h3 class="font-editorial text-2xl text-[#1C2226] pb-4 border-b border-hairline">Estante II · Obra Propia (David Layana)</h3>
+				<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-hairline">
+					<h3 class="font-editorial text-2xl text-[#1C2226]">Estante II · Obra Propia (David Layana)</h3>
+					<p class="text-xs text-[#526670]">Edición directa en PDF &amp; EPUB (Kindle) · Entrega digital inmediata</p>
+				</div>
 				<div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 					<?php if ( $estante_obra_propia->have_posts() ) : ?>
 						<?php
@@ -550,11 +826,19 @@ $estante_obra_propia = new WP_Query(
 							$status    = get_post_meta( get_the_ID(), '_tattva_book_status', true );
 							$pdf_url   = tattva_normalize_external_pdf_url( get_post_meta( get_the_ID(), '_tattva_book_pdf_url', true ) );
 							$cover_url = tattva_get_book_cover_url( get_the_ID() );
+							$commerce  = function_exists( 'tattva_get_book_commerce_data' ) ? tattva_get_book_commerce_data( get_the_ID() ) : array(
+								'is_wc_ready'  => false,
+								'price_html'   => '',
+								'checkout_url' => '',
+								'product_url'  => '',
+								'formats'      => 'PDF · EPUB (Kindle)',
+							);
+							$cover_link = $commerce['is_wc_ready'] ? $commerce['product_url'] : $pdf_url;
 							?>
 							<article class="group bg-[#EBE6DC] border border-hairline flex flex-col justify-between transition-colors hover:border-[#1C2226]/35">
 								<?php if ( ! empty( $cover_url ) ) : ?>
-									<?php if ( ! empty( $pdf_url ) ) : ?>
-										<a href="<?php echo esc_url( $pdf_url ); ?>" target="_blank" rel="noopener noreferrer" class="aspect-[3/4] bg-[#E5E0D5] p-5 flex items-center justify-center border-b border-hairline overflow-hidden">
+									<?php if ( ! empty( $cover_link ) ) : ?>
+										<a href="<?php echo esc_url( $cover_link ); ?>" <?php echo $commerce['is_wc_ready'] ? '' : 'target="_blank" rel="noopener noreferrer"'; ?> class="aspect-[3/4] bg-[#E5E0D5] p-5 flex items-center justify-center border-b border-hairline overflow-hidden">
 											<img
 												src="<?php echo esc_url( $cover_url ); ?>"
 												alt="<?php the_title_attribute(); ?>"
@@ -580,18 +864,42 @@ $estante_obra_propia = new WP_Query(
 
 								<div class="p-6 flex-1 flex flex-col justify-between">
 									<div>
-										<p class="text-xs text-[#B8865B] tabular-nums"><?php echo esc_html( $code ); ?></p>
+										<div class="flex items-center justify-between gap-2 text-xs tabular-nums">
+											<span class="text-[#B8865B]"><?php echo esc_html( $code ); ?></span>
+											<?php if ( ! empty( $commerce['price_html'] ) ) : ?>
+												<span class="font-medium text-[#1C2226]"><?php echo esc_html( $commerce['price_html'] ); ?></span>
+											<?php endif; ?>
+										</div>
 										<h4 class="mt-3 font-editorial text-2xl text-[#1C2226] leading-snug"><?php the_title(); ?></h4>
 										<p class="mt-2 text-xs text-[#526670]"><?php echo esc_html( $author ); ?></p>
+										<?php if ( ! empty( $commerce['formats'] ) ) : ?>
+											<p class="mt-1.5 text-[11px] tracking-[0.04em] text-[#526670]"><?php echo esc_html( $commerce['formats'] ); ?></p>
+										<?php endif; ?>
 										<?php if ( has_excerpt() ) : ?>
 											<p class="mt-3 text-xs leading-[1.65] text-[#526670]"><?php echo esc_html( get_the_excerpt() ); ?></p>
 										<?php endif; ?>
 									</div>
 
-									<div class="mt-6 pt-4 border-t border-hairline flex items-center justify-between gap-2 text-xs">
-										<?php if ( ! empty( $pdf_url ) ) : ?>
+									<div class="mt-6 pt-4 border-t border-hairline flex flex-col gap-2 text-xs">
+										<?php if ( $commerce['is_wc_ready'] ) : ?>
+											<a
+												href="<?php echo esc_url( $commerce['checkout_url'] ); ?>"
+												class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-[#1C2226] text-[#F4F1EA] font-medium hover:bg-[#B8865B] transition-colors"
+											>
+												<?php esc_html_e( 'Adquirir Edición Digital →', 'tattva-shala' ); ?>
+											</a>
+											<?php if ( ! empty( $pdf_url ) ) : ?>
+												<a href="<?php echo esc_url( $pdf_url ); ?>" target="_blank" rel="noopener noreferrer" class="text-center text-[#526670] hover:text-[#1C2226] transition-colors pt-1">
+													<?php esc_html_e( 'Ver muestra PDF ↗', 'tattva-shala' ); ?>
+												</a>
+											<?php endif; ?>
+										<?php elseif ( ! empty( $pdf_url ) ) : ?>
 											<a href="<?php echo esc_url( $pdf_url ); ?>" target="_blank" rel="noopener noreferrer" class="font-medium text-[#1C2226] hover:text-[#B8865B] transition-colors">
 												<?php esc_html_e( 'Leer PDF de autor ↗', 'tattva-shala' ); ?>
+											</a>
+										<?php elseif ( ! empty( $commerce['price_html'] ) ) : ?>
+											<a href="<?php echo tattva_whatsapp_url( sprintf( 'Hola David, deseo adquirir la edición digital de «%s».', get_the_title() ) ); ?>" target="_blank" rel="noopener noreferrer" class="font-medium text-[#1C2226] hover:text-[#B8865B] transition-colors">
+												<?php esc_html_e( 'Solicitar edición digital →', 'tattva-shala' ); ?>
 											</a>
 										<?php else : ?>
 											<span class="text-[#526670]"><?php echo esc_html( $status ?: 'Edición de estudio' ); ?></span>
@@ -603,25 +911,37 @@ $estante_obra_propia = new WP_Query(
 						<?php wp_reset_postdata(); ?>
 					<?php else : ?>
 						<!-- Respaldo editorial inicial hasta que añadas títulos propios -->
-						<article class="bg-[#EBE6DC] border border-hairline p-6">
-							<p class="text-xs text-[#B8865B] tabular-nums">OP · 01</p>
-							<h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Cuadernos de Biomecánica en Ashtanga</h4>
-							<p class="mt-2 text-xs text-[#526670]">David Layana · Monografía técnica</p>
+						<article class="bg-[#EBE6DC] border border-hairline p-6 flex flex-col justify-between">
+							<div>
+								<p class="text-xs text-[#B8865B] tabular-nums">OP · 01</p>
+								<h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Cuadernos de Biomecánica en Ashtanga</h4>
+								<p class="mt-2 text-xs text-[#526670]">David Layana · Monografía técnica</p>
+							</div>
+							<p class="mt-6 pt-4 border-t border-hairline text-[11px] text-[#526670]">PDF · EPUB (Kindle)</p>
 						</article>
-						<article class="bg-[#EBE6DC] border border-hairline p-6">
-							<p class="text-xs text-[#B8865B] tabular-nums">OP · 02</p>
-							<h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">De Guayaquil a Mysore</h4>
-							<p class="mt-2 text-xs text-[#526670]">David Layana · Diarios de práctica</p>
+						<article class="bg-[#EBE6DC] border border-hairline p-6 flex flex-col justify-between">
+							<div>
+								<p class="text-xs text-[#B8865B] tabular-nums">OP · 02</p>
+								<h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">De Guayaquil a Mysore</h4>
+								<p class="mt-2 text-xs text-[#526670]">David Layana · Diarios de práctica</p>
+							</div>
+							<p class="mt-6 pt-4 border-t border-hairline text-[11px] text-[#526670]">PDF · EPUB (Kindle)</p>
 						</article>
-						<article class="bg-[#EBE6DC] border border-hairline p-6">
-							<p class="text-xs text-[#B8865B] tabular-nums">OP · 03</p>
-							<h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Silencio y Estructura: Vipassana</h4>
-							<p class="mt-2 text-xs text-[#526670]">David Layana · En edición</p>
+						<article class="bg-[#EBE6DC] border border-hairline p-6 flex flex-col justify-between">
+							<div>
+								<p class="text-xs text-[#B8865B] tabular-nums">OP · 03</p>
+								<h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Silencio y Estructura: Vipassana</h4>
+								<p class="mt-2 text-xs text-[#526670]">David Layana · En edición</p>
+							</div>
+							<p class="mt-6 pt-4 border-t border-hairline text-[11px] text-[#526670]">PDF · EPUB (Kindle)</p>
 						</article>
-						<article class="bg-[#EBE6DC] border border-hairline p-6">
-							<p class="text-xs text-[#B8865B] tabular-nums">OP · 04</p>
-							<h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Mecánica del Aliento</h4>
-							<p class="mt-2 text-xs text-[#526670]">David Layana · Cuaderno de Prāṇāyāma</p>
+						<article class="bg-[#EBE6DC] border border-hairline p-6 flex flex-col justify-between">
+							<div>
+								<p class="text-xs text-[#B8865B] tabular-nums">OP · 04</p>
+								<h4 class="mt-3 font-editorial text-2xl text-[#1C2226]">Mecánica del Aliento</h4>
+								<p class="mt-2 text-xs text-[#526670]">David Layana · Cuaderno de Prāṇāyāma</p>
+							</div>
+							<p class="mt-6 pt-4 border-t border-hairline text-[11px] text-[#526670]">PDF · EPUB (Kindle)</p>
 						</article>
 					<?php endif; ?>
 				</div>

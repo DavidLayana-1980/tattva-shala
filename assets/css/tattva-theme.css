@@ -4,17 +4,16 @@
  */
 
 :root {
-  --tattva-linen: #f4f1ea;
-  --tattva-parchment: #ebe6dc;
-  --tattva-charcoal: #1c2226;
+  --tattva-linen: #F4F1EA;
+  --tattva-parchment: #EBE6DC;
+  --tattva-charcoal: #1C2226;
   --tattva-slate: #526670;
-  --tattva-clay: #b8865b;
+  --tattva-clay: #B8865B;
   --tattva-hairline: rgba(28, 34, 38, 0.12);
 
   --font-logo: "Italiana", Georgia, serif;
   --font-editorial: "Cormorant Garamond", Georgia, serif;
-  --font-body:
-    "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-devanagari: "Noto Serif Devanagari", "Cormorant Garamond", serif;
 }
 
@@ -206,17 +205,81 @@ body.admin-bar #site-header {
 }
 
 @keyframes subtleZoom {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.045);
-  }
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
 }
 
 .hero-ambient-motion {
   animation: subtleZoom 26s ease-in-out infinite;
+}
+
+/* Estilizado editorial minimalista para WooCommerce (Librería Digital Open Source) */
+.tattva-woocommerce-shell h1,
+.tattva-woocommerce-shell h2,
+.tattva-woocommerce-shell h3,
+.tattva-woocommerce-shell .product_title {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  color: var(--tattva-charcoal);
+}
+
+.tattva-woocommerce-shell .woocommerce-message,
+.tattva-woocommerce-shell .woocommerce-info,
+.tattva-woocommerce-shell .woocommerce-error {
+  background-color: var(--tattva-parchment);
+  border: 1px solid var(--tattva-hairline);
+  border-top: 2px solid var(--tattva-clay);
+  color: var(--tattva-charcoal);
+  border-radius: 0;
+}
+
+.tattva-woocommerce-shell button.button,
+.tattva-woocommerce-shell a.button,
+.tattva-woocommerce-shell input.button,
+.tattva-woocommerce-shell #place_order {
+  background-color: var(--tattva-charcoal) !important;
+  color: var(--tattva-linen) !important;
+  border-radius: 0 !important;
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  padding: 0.85rem 1.5rem;
+  border: 0;
+  transition: background-color 180ms ease;
+}
+
+.tattva-woocommerce-shell button.button:hover,
+.tattva-woocommerce-shell a.button:hover,
+.tattva-woocommerce-shell input.button:hover,
+.tattva-woocommerce-shell #place_order:hover {
+  background-color: var(--tattva-clay) !important;
+  color: var(--tattva-linen) !important;
+}
+
+.tattva-woocommerce-shell input[type="text"],
+.tattva-woocommerce-shell input[type="email"],
+.tattva-woocommerce-shell input[type="tel"],
+.tattva-woocommerce-shell input[type="password"],
+.tattva-woocommerce-shell textarea,
+.tattva-woocommerce-shell select {
+  background-color: var(--tattva-linen);
+  border: 1px solid var(--tattva-hairline);
+  border-radius: 0;
+  color: var(--tattva-charcoal);
+  padding: 0.65rem 0.85rem;
+}
+
+.tattva-woocommerce-shell table.shop_table {
+  border-color: var(--tattva-hairline);
+  border-radius: 0;
+  background-color: var(--tattva-parchment);
+}
+
+.tattva-woocommerce-shell #payment {
+  background-color: var(--tattva-parchment) !important;
+  border: 1px solid var(--tattva-hairline);
+  border-radius: 0 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
