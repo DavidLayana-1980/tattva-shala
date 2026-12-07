@@ -91,13 +91,14 @@ $whatsapp_contact = tattva_whatsapp_url('Hola David, leí la página de Origen d
                     </p>
 
                     <p>
-                        Aquel viaje no funcionó como una fuga romántica, sino como una limpieza de raíz: soltar hábitos, inercias y ruido acumulado para poder construir sobre terreno limpio. En la tradición clásica esa fuerza de ruptura tiene un nombre —Śiva, aquello que disuelve lo que estorba para que algo genuino pueda comenzar—, sin necesidad de vestirlo de misticismo ni de etiquetas religiosas forzadas. Fue, en términos simples, dejar caer lo innecesario y asumir la responsabilidad del propio cuerpo.
+                        Aquel viaje no funcionó como una fuga romántica, sino como una limpieza de raíz: soltar hábitos, inercias y ruido acumulado para poder construir sobre terreno limpio. En la tradición clásica esa fuerza de ruptura tiene un nombre —Shiva, aquello que disuelve lo que estorba para que algo genuino pueda comenzar—, sin necesidad de vestirlo de misticismo ni de etiquetas religiosas forzadas. Fue, en términos simples, dejar caer lo innecesario y asumir la responsabilidad del propio cuerpo.
                     </p>
 
-                    <h2>01. Rishikesh: 200 horas de disciplina antes que discurso</h2>
+                    <h2>01. Rishikesh: 200 horas de disciplina</h2>
 
                     <p>
-                        Mi formación formal tomó forma en <strong>AATM Yogshala</strong>, en Swargashram (Rishikesh, India), a través de un programa residencial intensivo de 200 horas avalado por Yoga Alliance (RYS 200). Allí el yoga se aborda desde la constancia cotidiana: mañanas tempranas de <em>sādhana</em>, estudio técnico de Hatha clásico y de la Serie Primaria de Ashtanga Vinyasa, anatomía funcional orientada a la prevención de lesiones, práctica sistemática de <em>prāṇāyāma</em>, <em>bandhas</em> y estudio directo de los <em>Yoga Sūtras</em> de Patañjali y la <em>Bhagavad Gītā</em>.
+                    <p>
+                        Mi formación formal se desarrolló en <strong><a href="https://www.aatmyogashala.com" target="_blank" rel="noopener" class="underline hover:text-stone-900 transition-colors">AATM Yogshala</a></strong>, en Swargashram (Rishikesh, India), a través de un programa residencial intensivo de 200 horas avalado por Yoga Alliance (RYS 200). Allí el yoga se aborda desde la constancia cotidiana: mañanas tempranas de <em>sādhana</em>, estudio técnico de Hatha clásico y de la Serie Primaria de Ashtanga Vinyasa, anatomía funcional orientada a la prevención de lesiones, práctica sistemática de <em>prāṇāyāma</em>, <em>bandhas</em> y estudio directo de los <em>Yoga Sūtras</em> de Patañjali y el <em>Bhagavad Gītā</em>.
                     </p>
 
                     <p>
@@ -111,7 +112,7 @@ $whatsapp_contact = tattva_whatsapp_url('Hola David, leí la página de Origen d
                     <h2>02. El yoga en la calle y en las plazas abiertas</h2>
 
                     <p>
-                        Tanto como el estudio dentro de la escuela, me marcó lo que observé fuera de ella al recorrer <strong>Varanasi, Mumbai, Goa, Jaipur y Hampi</strong>. En esas ciudades el yoga no ocurre encerrado en salas exclusivas ni rodeado de consumo aspiracional: sucede al amanecer junto a los <em>ghats</em>, en parques públicos, en azoteas humildes y en patios compartidos por personas de todas las edades y oficios.
+                        Tanto como el estudio y la práctica dentro de la escuela, me marcó lo que observé fuera de ella al recorrer <strong>Varanasi, Mumbai, Goa, Jaipur y Hampi</strong>. En esas ciudades el yoga no ocurre encerrado en salas exclusivas ni rodeado de consumo aspiracional: sucede al amanecer junto a los <em>ghats</em>, en parques públicos, en azoteas humildes y en patios compartidos por personas de todas las edades y oficios.
                     </p>
 
                     <p>
@@ -121,7 +122,7 @@ $whatsapp_contact = tattva_whatsapp_url('Hola David, leí la página de Origen d
                     <h2>03. El rigor del silencio en Dhamma Birāṭa (Itahari, Nepal)</h2>
 
                     <p>
-                        Si Rishikesh me dio estructura técnica sobre el cuerpo y el aliento, mi paso por <strong>Dhamma Birāṭa</strong> —centro oficial de meditación Vipassana en Itahari, en el distrito de Sunsari, al pie de las estribaciones de los Himalayas en Nepal— afinó la observación silenciosa. Durante diez días de silencio completo, rodeado de arrozales y bosque, la práctica consiste en sentarse con rigor y observar las sensaciones tal como son, sin rechazarlas cuando duelen ni aferrarse a ellas cuando agradan.
+                        Si Rishikesh me dio estructura técnica sobre el cuerpo y el aliento, mi paso por <strong><a href="https://www.birata.dhamma.org" target="_blank" rel="noopener" class="underline hover:text-stone-900 transition-colors">Dhamma Birāṭa</a></strong> —centro oficial de meditación Vipassana situado en Itahari, en el distrito de Sunsari, al pie de las estribaciones de los Himalayas en Nepal— afinó la observación silenciosa. Durante diez días de silencio completo, rodeado de arrozales y bosque, la práctica consiste en sentarse con rigor y observar las sensaciones tal como son, sin rechazarlas cuando duelen ni aferrarse a ellas cuando agradan.
                     </p>
 
                     <p>
@@ -219,7 +220,7 @@ $whatsapp_contact = tattva_whatsapp_url('Hola David, leí la página de Origen d
                                     class="w-full h-full object-contain bg-[#F4F1EA]">
                             </a>
                             <figcaption class="mt-3 text-xs font-editorial italic text-[#526670]">
-                                Documento digital servido en alta nitidez desde archivo externo. Haz clic sobre la imagen para ampliar el original.
+                                Credencial de formación y linaje tradicional. Haz clic sobre la imagen para ampliar el original.
                             </figcaption>
                         </figure>
                     <?php else : ?>
@@ -312,7 +313,7 @@ $whatsapp_contact = tattva_whatsapp_url('Hola David, leí la página de Origen d
                     </h2>
                 </div>
                 <p class="text-sm text-[#526670] max-w-md">
-                    Fotografías de alta resolución y registros en video servidos desde archivo externo con carga diferida para conservar nitidez y velocidad.
+                    La fuente, el color y el granito. De la rigurosidad monástica en Rishikesh al pulso de la calle y el silencio de las rocas. Archivo visual de un recorrido hacia la atención a través del cuerpo.
                 </p>
             </div>
 
@@ -351,7 +352,7 @@ $whatsapp_contact = tattva_whatsapp_url('Hola David, leí la página de Origen d
                     </div>
                     <figcaption class="mt-4 pt-3 border-t border-hairline">
                         <p class="text-xs text-[#B8865B] tabular-nums">02 · Norte de la India · Vida Pública</p>
-                        <h3 class="mt-1 font-editorial text-2xl text-[#1C2226]">Celebración tradicional de Holi</h3>
+                        <h3 class="mt-1 font-editorial text-2xl text-[#1C2226]">Celebración tradicional de Holi en Jaipur</h3>
                         <p class="mt-1 text-xs font-editorial italic text-[#526670]"><?php echo esc_html($field_2_caption); ?></p>
                     </figcaption>
                 </figure>
@@ -384,7 +385,7 @@ $whatsapp_contact = tattva_whatsapp_url('Hola David, leí la página de Origen d
             <div class="max-w-2xl">
                 <p class="text-xs tracking-[0.14em] text-[#526670] mb-3">Tattva Shala · Guayaquil &amp; En Ruta</p>
                 <h2 class="font-editorial font-normal text-3xl md:text-4xl text-[#1C2226] leading-tight">
-                    Una sala sin artificios, abierta a personas con vidas y cuerpos reales.
+                    Una sala abierta a personas con vidas y cuerpos reales.
                 </h2>
                 <p class="mt-4 text-[15px] leading-[1.75] text-[#526670]">
                     Si deseas iniciar o profundizar tu práctica en Ashtanga, Hatha, Bikram o Pranayama y Vipassana con rigor técnico y acompañamiento directo, conversemos.
