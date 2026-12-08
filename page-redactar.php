@@ -2,8 +2,7 @@
 /**
  * Template Name: Estudio de Redacción Privado (Substack)
  * Interfaz minimalista restringida exclusivamente al administrador autenticado
- * para publicar ensayos con fotos HD externas y añadir libros al estante (libro_fuente)
- * sin abrir Gutenberg ni tocar código.
+ * para publicar ensayos con fotos HD externas y añadir libros al estante (libro_fuente).
  *
  * @package Tattva_Shala
  */
@@ -24,7 +23,6 @@ $studio_url    = get_permalink();
 <main id="primary" class="bg-[#F4F1EA] min-h-screen pt-28 md:pt-36 pb-24">
 	<div class="max-w-[960px] mx-auto px-6 md:px-10">
 		<?php if ( ! is_user_logged_in() ) : ?>
-			<!-- Acceso privado con las credenciales nativas de WordPress -->
 			<section class="max-w-md mx-auto bg-[#EBE6DC] border border-hairline p-8 md:p-10">
 				<p class="text-xs tracking-[0.14em] text-[#526670] mb-3">Acceso Privado · Tattva Shala</p>
 				<h1 class="font-editorial text-3xl text-[#1C2226] leading-tight">Estudio de Redacción</h1>
@@ -56,7 +54,6 @@ $studio_url    = get_permalink();
 			</section>
 
 		<?php else : ?>
-			<!-- Cabecera del Estudio Privado -->
 			<header class="pb-8 border-b border-hairline flex flex-col sm:flex-row sm:items-end justify-between gap-6">
 				<div>
 					<p class="text-xs tracking-[0.14em] text-[#526670] mb-2">
@@ -68,22 +65,25 @@ $studio_url    = get_permalink();
 				</div>
 
 				<div class="flex items-center gap-4 text-xs">
+					<a href="<?php echo esc_url( admin_url( 'admin.php?page=tattva-shala-panel' ) ); ?>" class="text-[#526670] hover:text-[#1C2226] transition-colors whitespace-nowrap">
+						Panel Tattva Shala ↗
+					</a>
+					<span aria-hidden="true" class="text-[#1C2226]/25">·</span>
 					<a href="<?php echo esc_url( home_url( '/#bitacora' ) ); ?>" class="text-[#526670] hover:text-[#1C2226] transition-colors whitespace-nowrap">
 						Ver Bitácora ↗
 					</a>
 					<span aria-hidden="true" class="text-[#1C2226]/25">·</span>
-					<a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>" class="text-[#526670] hover:text-[#B8865B] transition-colors whitespace-nowrap">
+					<a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>" class="text-[#526670] hover:text-[#86552E] transition-colors whitespace-nowrap">
 						Cerrar sesión
 					</a>
 				</div>
 			</header>
 
-			<!-- Avisos de estado -->
 			<?php if ( 'article_published' === $studio_notice ) : ?>
 				<div class="mt-8 p-5 bg-[#EBE6DC] border border-[#B8865B] flex flex-wrap items-center justify-between gap-4 text-sm text-[#1C2226]">
 					<span>Ensayo publicado correctamente en la Bitácora.</span>
 					<?php if ( $created_id ) : ?>
-						<a href="<?php echo esc_url( get_permalink( $created_id ) ); ?>" class="font-medium text-[#B8865B] hover:underline whitespace-nowrap">
+						<a href="<?php echo esc_url( get_permalink( $created_id ) ); ?>" class="font-medium text-[#86552E] hover:underline whitespace-nowrap">
 							Ver entrada en vivo →
 						</a>
 					<?php endif; ?>
@@ -95,7 +95,7 @@ $studio_url    = get_permalink();
 			<?php elseif ( 'book_published' === $studio_notice ) : ?>
 				<div class="mt-8 p-5 bg-[#EBE6DC] border border-[#B8865B] flex flex-wrap items-center justify-between gap-4 text-sm text-[#1C2226]">
 					<span>Libro añadido al estante dinámico de la Biblioteca Shala.</span>
-					<a href="<?php echo esc_url( home_url( '/#biblioteca' ) ); ?>" class="font-medium text-[#B8865B] hover:underline whitespace-nowrap">
+					<a href="<?php echo esc_url( home_url( '/#biblioteca' ) ); ?>" class="font-medium text-[#86552E] hover:underline whitespace-nowrap">
 						Ver en Biblioteca →
 					</a>
 				</div>
@@ -105,8 +105,7 @@ $studio_url    = get_permalink();
 				</div>
 			<?php endif; ?>
 
-			<!-- Selector de modo: Ensayo vs Libro -->
-			<nav class="mt-8 flex items-center gap-2 border-b border-hairline pb-4" aria-label="Modo de publicación">
+			<nav class="mt-8 flex items-center gap-2 border-b border-hairline pb-4" aria-label="<?php esc_attr_e( 'Modo de publicación', 'tattva-shala' ); ?>">
 				<a
 					href="<?php echo esc_url( add_query_arg( 'tab', 'ensayo', $studio_url ) ); ?>"
 					class="px-5 py-2.5 text-xs font-medium transition-colors whitespace-nowrap <?php echo 'ensayo' === $active_tab ? 'bg-[#1C2226] text-[#F4F1EA]' : 'bg-[#EBE6DC] text-[#526670] hover:text-[#1C2226]'; ?>"
@@ -122,30 +121,35 @@ $studio_url    = get_permalink();
 			</nav>
 
 			<?php if ( 'ensayo' === $active_tab ) : ?>
-				<!-- MODO 1: EDITOR ESTILO SUBSTACK / MEDIUM -->
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mt-10 space-y-8">
 					<input type="hidden" name="action" value="tattva_publish_article">
 					<?php wp_nonce_field( 'tattva_studio_publish_article', 'tattva_studio_nonce' ); ?>
 
-					<!-- Título y subtítulo estilo hoja de papel -->
 					<div class="space-y-4">
-						<input
-							type="text"
-							name="article_title"
-							required
-							placeholder="Título del ensayo o crónica..."
-							class="w-full bg-transparent border-0 border-b border-hairline pb-3 font-editorial text-3xl md:text-5xl text-[#1C2226] placeholder:text-[#526670]/50 focus:outline-none focus:border-[#B8865B]"
-						>
+						<div>
+							<label for="article_title" class="sr-only"><?php esc_html_e( 'Título del ensayo o crónica', 'tattva-shala' ); ?></label>
+							<input
+								id="article_title"
+								type="text"
+								name="article_title"
+								required
+								placeholder="Título del ensayo o crónica..."
+								class="w-full bg-transparent border-0 border-b border-hairline pb-3 font-editorial text-3xl md:text-5xl text-[#1C2226] placeholder:text-[#526670]/60 focus:outline-none focus:border-[#86552E]"
+							>
+						</div>
 
-						<input
-							type="text"
-							name="article_subtitle"
-							placeholder="Subtítulo o bajada editorial (opcional)..."
-							class="w-full bg-transparent border-0 border-b border-hairline pb-3 font-editorial italic text-xl text-[#526670] placeholder:text-[#526670]/45 focus:outline-none focus:border-[#B8865B]"
-						>
+						<div>
+							<label for="article_subtitle" class="sr-only"><?php esc_html_e( 'Subtítulo o bajada editorial', 'tattva-shala' ); ?></label>
+							<input
+								id="article_subtitle"
+								type="text"
+								name="article_subtitle"
+								placeholder="Subtítulo o bajada editorial (opcional)..."
+								class="w-full bg-transparent border-0 border-b border-hairline pb-3 font-editorial italic text-xl text-[#526670] placeholder:text-[#526670]/55 focus:outline-none focus:border-[#86552E]"
+							>
+						</div>
 					</div>
 
-					<!-- Metadatos limpios -->
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-[#EBE6DC] border border-hairline p-6">
 						<div>
 							<label for="article_category" class="block text-xs tracking-[0.1em] text-[#526670] mb-2">
@@ -169,14 +173,14 @@ $studio_url    = get_permalink();
 								type="text"
 								id="article_location"
 								name="article_location"
-								placeholder="Guayaquil, Ecuador / Mysore, India"
+								placeholder="Guayaquil, Ecuador / Rishikesh, India"
 								class="w-full bg-[#F4F1EA] border border-hairline px-4 py-2.5 text-sm text-[#1C2226]"
 							>
 						</div>
 
 						<div class="md:col-span-2">
 							<label for="article_cover_url" class="block text-xs tracking-[0.1em] text-[#526670] mb-2">
-								URL de Fotografía Portada HD (Google Drive, jsDelivr o CDN directo — 0 MB en Hostinger)
+								URL de Fotografía Portada HD (Google Drive, jsDelivr o CDN directo)
 							</label>
 							<input
 								type="url"
@@ -195,13 +199,12 @@ $studio_url    = get_permalink();
 								type="text"
 								id="article_cover_caption"
 								name="article_cover_caption"
-								placeholder="Fig. 1 — Amanecer en el pabellón de práctica."
+								placeholder="Fig. 1 — Amanecer en la ruta."
 								class="w-full bg-[#F4F1EA] border border-hairline px-4 py-2.5 text-sm text-[#1C2226]"
 							>
 						</div>
 					</div>
 
-					<!-- Barra minimalista de formato editorial -->
 					<div>
 						<div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-hairline">
 							<div class="flex flex-wrap items-center gap-2 text-xs">
@@ -221,13 +224,14 @@ $studio_url    = get_permalink();
 							<span id="tattva-word-counter" class="text-xs text-[#526670] tabular-nums">0 palabras</span>
 						</div>
 
+						<label for="article_body" class="sr-only"><?php esc_html_e( 'Cuerpo del ensayo', 'tattva-shala' ); ?></label>
 						<textarea
 							id="article_body"
 							name="article_body"
 							rows="16"
 							required
 							placeholder="Escribe aquí con total calma... Separa párrafos con una línea en blanco. Puedes usar **negrita**, *cursiva*, ## subtítulos, > citas y ![Pie de foto](URL) para fotografías en alta resolución."
-							class="mt-4 w-full bg-transparent border border-hairline p-6 text-base leading-[1.85] text-[#1C2226] placeholder:text-[#526670]/50 focus:outline-none focus:border-[#B8865B] resize-y"
+							class="mt-4 w-full bg-transparent border border-hairline p-6 text-base leading-[1.85] text-[#1C2226] placeholder:text-[#526670]/55 focus:outline-none focus:border-[#86552E] resize-y"
 						></textarea>
 					</div>
 
@@ -248,7 +252,7 @@ $studio_url    = get_permalink();
 								type="submit"
 								name="publish_mode"
 								value="publish"
-								class="px-6 py-3 bg-[#1C2226] text-[#F4F1EA] text-xs font-medium hover:bg-[#B8865B] transition-colors cursor-pointer whitespace-nowrap"
+								class="px-6 py-3 bg-[#1C2226] text-[#F4F1EA] text-xs font-medium hover:bg-[#86552E] transition-colors cursor-pointer whitespace-nowrap"
 							>
 								Publicar en la Bitácora
 							</button>
@@ -257,7 +261,6 @@ $studio_url    = get_permalink();
 				</form>
 
 			<?php else : ?>
-				<!-- MODO 2: AÑADIR LIBRO AL ESTANTE DINÁMICO (libro_fuente) -->
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="mt-10 bg-[#EBE6DC] border border-hairline p-7 md:p-10 space-y-6">
 					<input type="hidden" name="action" value="tattva_publish_book">
 					<?php wp_nonce_field( 'tattva_studio_publish_book', 'tattva_book_studio_nonce' ); ?>
@@ -312,14 +315,13 @@ $studio_url    = get_permalink();
 					</div>
 
 					<div class="pt-4 border-t border-hairline flex justify-end">
-						<button type="submit" class="px-6 py-3 bg-[#1C2226] text-[#F4F1EA] text-xs font-medium hover:bg-[#B8865B] transition-colors cursor-pointer">
+						<button type="submit" class="px-6 py-3 bg-[#1C2226] text-[#F4F1EA] text-xs font-medium hover:bg-[#86552E] transition-colors cursor-pointer">
 							Añadir libro a la Biblioteca Shala
 						</button>
 					</div>
 				</form>
 			<?php endif; ?>
 
-			<!-- Script ligero para los botones de formato y contador de palabras -->
 			<script>
 				(function () {
 					const textarea = document.getElementById('article_body');

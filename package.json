@@ -1,6 +1,6 @@
 {
   "name": "tattva-shala-theme",
-  "version": "2.1.0",
+  "version": "2.6.0",
   "private": true,
   "scripts": {
     "dev:css": "tailwindcss -i ./assets/css/input.css -o ./assets/css/main.css --watch",

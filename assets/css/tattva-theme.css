@@ -1,6 +1,6 @@
 /**
  * Tattva Shala — Estilos Base y Tipografía Editorial
- * Paleta estricta: #F4F1EA, #EBE6DC, #1C2226, #526670, #B8865B, rgba(28,34,38,0.12)
+ * Paleta estricta: #F4F1EA, #EBE6DC, #1C2226, #526670, #B8865B (decorativo/oscuro), #86552E (texto AA), rgba(28,34,38,0.12)
  */
 
 :root {
@@ -9,6 +9,7 @@
   --tattva-charcoal: #1C2226;
   --tattva-slate: #526670;
   --tattva-clay: #B8865B;
+  --tattva-clay-text: #86552E;
   --tattva-hairline: rgba(28, 34, 38, 0.12);
 
   --font-logo: "Italiana", Georgia, serif;
@@ -26,6 +27,17 @@ body {
   background-color: var(--tattva-linen);
   color: var(--tattva-charcoal);
   font-family: var(--font-body);
+}
+
+/* Foco visible accesible para navegación por teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--tattva-clay-text);
+  outline-offset: 2px;
 }
 
 /* Evitar que la barra de administración de WordPress tape el header fijo */
@@ -59,10 +71,57 @@ body.admin-bar #site-header {
   border-color: var(--tattva-hairline);
 }
 
-/* Prosa editorial estilo revista Cereal / Kinfolk para single.php */
+/* Estilos uniformes para menús administrados desde Apariencia → Menús */
+.tattva-primary-menu a {
+  white-space: nowrap;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid transparent;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.tattva-primary-menu a:hover,
+.tattva-primary-menu .current-menu-item > a,
+.tattva-primary-menu .current_page_item > a {
+  border-bottom-color: var(--tattva-clay);
+}
+
+.tattva-mobile-menu > li {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}
+
+.tattva-mobile-menu a {
+  display: block;
+  font-family: var(--font-editorial);
+  font-size: 1.0625rem;
+  color: var(--tattva-charcoal);
+}
+
+.tattva-footer-menu a {
+  color: rgba(244, 241, 234, 0.82);
+  transition: color 180ms ease;
+}
+
+.tattva-footer-menu a:hover {
+  color: var(--tattva-clay);
+}
+
+/* Pantalla de entrada instantánea (sin bloqueo por tiempo fijo) */
+.tattva-entry-overlay {
+  transition: opacity 220ms ease;
+}
+
+.tattva-entry-overlay.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Prosa editorial estilo revista Cereal / Kinfolk para single.php
+   En laptop/escritorio, el texto y las imágenes comparten el mismo ancho exacto (1120px contenedor). */
 .tattva-single-cover {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1120px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -106,6 +165,34 @@ body.admin-bar #site-header {
   font-size: 1.5rem;
 }
 
+.tattva-prose ul,
+.tattva-prose ol {
+  margin: 1.5rem 0;
+  padding-left: 1.5rem;
+}
+
+.tattva-prose ul {
+  list-style-type: disc;
+}
+
+.tattva-prose ol {
+  list-style-type: decimal;
+}
+
+.tattva-prose li {
+  margin-bottom: 0.5rem;
+}
+
+.tattva-prose a {
+  color: var(--tattva-clay-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tattva-prose a:hover {
+  color: var(--tattva-charcoal);
+}
+
 .tattva-prose blockquote {
   margin: 2.75rem 0;
   padding: 1.75rem 0;
@@ -118,41 +205,56 @@ body.admin-bar #site-header {
   color: var(--tattva-charcoal);
 }
 
-/* Fotografías externas HD a ancho completo estilo revista */
-.tattva-prose .tattva-editorial-figure {
-  margin: 3rem 0;
+/* Fotografías externas y bloques de imagen alineados al mismo ancho exacto del texto */
+.tattva-prose .tattva-editorial-figure,
+.tattva-prose .wp-block-image,
+.tattva-prose figure {
+  width: 100%;
+  max-width: 100%;
+  margin: 2.75rem auto;
 }
 
-.tattva-prose .tattva-editorial-figure img {
+.tattva-prose .tattva-editorial-figure img,
+.tattva-prose .wp-block-image img,
+.tattva-prose figure img,
+.tattva-prose > p > img {
   width: 100%;
+  max-width: 100%;
   height: auto;
   display: block;
+  margin-left: auto;
+  margin-right: auto;
   background-color: var(--tattva-parchment);
 }
 
-.tattva-prose .tattva-editorial-figure figcaption {
+.tattva-prose .tattva-editorial-figure figcaption,
+.tattva-prose .wp-block-image figcaption,
+.tattva-prose figure figcaption {
   margin-top: 0.75rem;
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--tattva-slate);
 }
 
-/* Bloques anchos y videos fluidos (horizontales 16:9 y verticales/Shorts 9:16) */
+/* Alinear .alignwide al mismo ancho exacto de la columna de lectura en single.php */
 .tattva-prose .alignwide {
-  max-width: 1120px;
-  width: min(1120px, calc(100vw - 3rem));
-  margin-left: 50%;
-  transform: translateX(-50%);
+  width: 100%;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  transform: none;
 }
 
 .tattva-prose .alignfull {
-  max-width: 100vw;
-  width: 100vw;
-  margin-left: 50%;
-  transform: translateX(-50%);
+  max-width: 100%;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  transform: none;
 }
 
+/* Videos fluidos (horizontales 16:9 y verticales/Shorts 9:16) centrados sin recortes */
 .tattva-prose .tattva-video-embed {
   position: relative;
   width: 100%;
@@ -232,7 +334,31 @@ body.admin-bar #site-header {
   }
 }
 
-/* Estilizado minimalista para wp_login_form en page-redactar.php */
+/* Paginación editorial de la Bitácora */
+.tattva-pagination .page-numbers {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--tattva-hairline);
+  color: var(--tattva-charcoal);
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.tattva-pagination a.page-numbers:hover {
+  border-color: var(--tattva-charcoal);
+  background-color: var(--tattva-parchment);
+}
+
+.tattva-pagination span.page-numbers.current {
+  background-color: var(--tattva-charcoal);
+  border-color: var(--tattva-charcoal);
+  color: var(--tattva-linen);
+}
+
+/* Estilizado minimalista para wp_login_form en page-redactar.php y page-clases.php */
 .tattva-login-form p {
   margin-bottom: 1rem;
 }
@@ -266,7 +392,7 @@ body.admin-bar #site-header {
 }
 
 .tattva-login-form input[type="submit"]:hover {
-  background: var(--tattva-clay);
+  background: var(--tattva-clay-text);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -326,7 +452,7 @@ body.admin-bar #site-header {
 .tattva-woocommerce-shell a.button:hover,
 .tattva-woocommerce-shell input.button:hover,
 .tattva-woocommerce-shell #place_order:hover {
-  background-color: var(--tattva-clay) !important;
+  background-color: var(--tattva-clay-text) !important;
   color: var(--tattva-linen) !important;
 }
 
@@ -358,5 +484,9 @@ body.admin-bar #site-header {
 @media (prefers-reduced-motion: reduce) {
   .hero-ambient-motion {
     animation: none;
+  }
+
+  .tattva-entry-overlay {
+    transition: none;
   }
 }

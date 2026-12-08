@@ -1,8 +1,8 @@
 <?php
 /**
  * Single Post Template — Bitácora Editorial Gráfica (Estilo Cereal / Kinfolk)
- * Prioriza fotografías HD desde URLs externas (Google Drive / jsDelivr / CDN)
- * sin compresión destructiva de WordPress y soporta bloques fluidos de video.
+ * En laptop/escritorio, el texto de cada artículo comparte exactamente el mismo ancho
+ * que las imágenes del artículo (1120px). En teléfono conserva el diseño actual.
  *
  * @package Tattva_Shala
  */
@@ -28,7 +28,8 @@ get_header();
 		if ( empty( $cover_caption ) && has_post_thumbnail() ) {
 			$cover_caption = get_the_post_thumbnail_caption();
 		}
-		$location = get_post_meta( get_the_ID(), '_tattva_post_location', true );
+		$location    = get_post_meta( get_the_ID(), '_tattva_post_location', true );
+		$author_name = function_exists( 'tattva_get_public_author_name' ) ? tattva_get_public_author_name( get_the_ID() ) : 'David Layana';
 		?>
 		<article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
 			<!-- Cabecera editorial -->
@@ -62,9 +63,9 @@ get_header();
 				?>
 				<div class="flex flex-wrap items-center justify-center gap-2 text-xs text-[#526670]">
 					<?php if ( ! empty( $cat_link ) ) : ?>
-						<a href="<?php echo esc_url( $cat_link ); ?>" class="text-[#B8865B] font-medium hover:underline"><?php echo esc_html( $cat_name ); ?></a>
+						<a href="<?php echo esc_url( $cat_link ); ?>" class="text-[#86552E] font-medium hover:underline"><?php echo esc_html( $cat_name ); ?></a>
 					<?php else : ?>
-						<span class="text-[#B8865B] font-medium"><?php echo esc_html( $cat_name ); ?></span>
+						<span class="text-[#86552E] font-medium"><?php echo esc_html( $cat_name ); ?></span>
 					<?php endif; ?>
 					<?php if ( ! empty( $location ) ) : ?>
 						<span aria-hidden="true">·</span>
@@ -91,15 +92,15 @@ get_header();
 					printf(
 						/* translators: %s: author name */
 						esc_html__( 'Por %s · Tattva Shala', 'tattva-shala' ),
-						esc_html( get_the_author() )
+						esc_html( $author_name )
 					);
 					?>
 				</p>
 			</header>
 
-			<!-- Fotografía destacada centrada a ancho editorial HD (Externa o Local) -->
+			<!-- Fotografía destacada centrada al mismo ancho exacto del cuerpo editorial (1120px) -->
 			<?php if ( ! empty( $cover_url ) ) : ?>
-				<figure class="tattva-single-cover mt-12 md:mt-16 w-full max-w-[1200px] mx-auto px-6 md:px-10">
+				<figure class="tattva-single-cover mt-12 md:mt-16 w-full max-w-[1120px] mx-auto px-6 md:px-10">
 					<div class="overflow-hidden bg-[#EBE6DC] aspect-[16/9]">
 						<img
 							src="<?php echo esc_url( $cover_url ); ?>"
@@ -121,8 +122,8 @@ get_header();
 				</figure>
 			<?php endif; ?>
 
-			<!-- Cuerpo del ensayo con ancho editorial cómodo en laptop y videos 100% responsivos -->
-			<div class="mt-14 md:mt-20 w-full max-w-[880px] mx-auto px-6 md:px-10 tattva-prose">
+			<!-- Cuerpo del ensayo con exactamente el mismo ancho que las imágenes en laptop/escritorio -->
+			<div class="mt-14 md:mt-20 w-full max-w-[1120px] mx-auto px-6 md:px-10 tattva-prose">
 				<?php
 				the_content();
 
@@ -136,14 +137,14 @@ get_header();
 			</div>
 
 			<!-- Navegación entre entradas de la Bitácora -->
-			<nav aria-label="<?php esc_attr_e( 'Navegación de artículos', 'tattva-shala' ); ?>" class="mt-20 max-w-[1040px] mx-auto px-6 md:px-10 pt-10 border-t border-hairline grid grid-cols-1 sm:grid-cols-2 gap-8">
+			<nav aria-label="<?php esc_attr_e( 'Navegación de artículos', 'tattva-shala' ); ?>" class="mt-20 max-w-[1120px] mx-auto px-6 md:px-10 pt-10 border-t border-hairline grid grid-cols-1 sm:grid-cols-2 gap-8">
 				<div>
 					<?php
 					$prev_post = get_previous_post();
 					if ( $prev_post ) :
 						?>
 						<span class="text-xs text-[#526670] block mb-2"><?php esc_html_e( '← Entrada anterior', 'tattva-shala' ); ?></span>
-						<a href="<?php echo esc_url( get_permalink( $prev_post ) ); ?>" class="font-editorial text-2xl text-[#1C2226] hover:text-[#B8865B] transition-colors">
+						<a href="<?php echo esc_url( get_permalink( $prev_post ) ); ?>" class="font-editorial text-2xl text-[#1C2226] hover:text-[#86552E] transition-colors">
 							<?php echo esc_html( get_the_title( $prev_post ) ); ?>
 						</a>
 					<?php endif; ?>
@@ -155,7 +156,7 @@ get_header();
 					if ( $next_post ) :
 						?>
 						<span class="text-xs text-[#526670] block mb-2"><?php esc_html_e( 'Entrada siguiente →', 'tattva-shala' ); ?></span>
-						<a href="<?php echo esc_url( get_permalink( $next_post ) ); ?>" class="font-editorial text-2xl text-[#1C2226] hover:text-[#B8865B] transition-colors">
+						<a href="<?php echo esc_url( get_permalink( $next_post ) ); ?>" class="font-editorial text-2xl text-[#1C2226] hover:text-[#86552E] transition-colors">
 							<?php echo esc_html( get_the_title( $next_post ) ); ?>
 						</a>
 					<?php endif; ?>

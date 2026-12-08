@@ -1,28 +1,19 @@
 <?php
 /**
  * Módulo de SEO Técnico, Meta Etiquetas Sociales y Datos Estructurados (Schema.org JSON-LD)
- * 100% nativo, cero plugins pagos y compatible con Yoast SEO / Rank Math (evita duplicados automáticamente).
- *
- * Incluye:
- * - Títulos optimizados (30-60 caracteres) vía document_title_parts.
- * - Meta description contextual (120-160 caracteres) por plantilla.
- * - OpenGraph (WhatsApp, Facebook, LinkedIn) y Twitter/X Cards con imágenes HD externas.
- * - Canonical limpio + control de robots (noindex en /redactar/, 404, búsquedas y filtros con parámetros).
- * - Exclusión de páginas privadas del sitemap nativo de WordPress (/wp-sitemap.xml).
- * - Schema.org JSON-LD (@graph): WebSite, ExerciseGym/LocalBusiness, Person + Credencial 200h,
- *   Event (inmersiones con disponibilidad InStock/SoldOut), BlogPosting, ProfilePage, VideoObject y BreadcrumbList.
+ * - Compatible con plugins SEO externos (evita duplicados automáticamente).
+ * - Canónicas paginadas correctas (cada página apunta a su propia URL).
+ * - Respeta el estado de Sede Guayaquil (no afirma dirección ni sala física abierta si está desactivada).
+ * - Actualizado a Ghosh Yoga · secuencia 26+2, Facebook en sameAs y autor público sincronizado.
  *
  * @package Tattva_Shala
- * @version 2.5.0
+ * @version 2.6.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Detecta si existe un plugin SEO completo activo para no duplicar meta etiquetas.
- */
 function tattva_has_external_seo_plugin() {
 	return defined( 'WPSEO_VERSION' )
 		|| defined( 'RANK_MATH_VERSION' )
@@ -30,9 +21,6 @@ function tattva_has_external_seo_plugin() {
 		|| defined( 'AIOSEO_VERSION' );
 }
 
-/**
- * Recorta texto limpiamente respetando palabras hasta un máximo de caracteres.
- */
 function tattva_seo_truncate( $text, $max_chars = 155 ) {
 	$clean = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( (string) $text ) ) );
 	if ( '' === $clean ) {
@@ -44,17 +32,14 @@ function tattva_seo_truncate( $text, $max_chars = 155 ) {
 		}
 		$cut = mb_substr( $clean, 0, $max_chars - 1, 'UTF-8' );
 		$cut = preg_replace( '/\s+\S*$/u', '', $cut );
-		return rtrim( $cut, " ,.;:-" ) . '…';
+		return rtrim( $cut, ' ,.;:-' ) . '…';
 	}
 	if ( strlen( $clean ) <= $max_chars ) {
 		return $clean;
 	}
-	return rtrim( substr( $clean, 0, $max_chars - 1 ), " ,.;:-" ) . '…';
+	return rtrim( substr( $clean, 0, $max_chars - 1 ), ' ,.;:-' ) . '…';
 }
 
-/**
- * Imagen social HD por defecto (1200x630 / 16:9).
- */
 function tattva_seo_default_image_url() {
 	$poster = get_theme_mod( 'tattva_hero_poster_url', '' );
 	if ( ! empty( $poster ) ) {
@@ -64,15 +49,24 @@ function tattva_seo_default_image_url() {
 }
 
 /**
- * Construye el contexto SEO unificado (título, descripción, URL canónica, tipo OG, imagen).
+ * Construye el contexto SEO unificado respetando paginación y estado real de Sede Guayaquil.
  */
 function tattva_get_seo_context() {
-	$site_name = get_bloginfo( 'name' ) ?: 'Tattva Shala';
-	$default_img = tattva_seo_default_image_url();
+	$site_name    = get_bloginfo( 'name' ) ?: 'Tattva Shala';
+	$default_img  = tattva_seo_default_image_url();
+	$sede_enabled = function_exists( 'tattva_is_sede_enabled' ) && tattva_is_sede_enabled();
+
+	$home_title = $sede_enabled
+		? 'Tattva Shala — Yoga Tradicional y Biomecánica en Guayaquil'
+		: 'Tattva Shala — Yoga Tradicional, Biomecánica e Inmersiones';
+
+	$home_desc = $sede_enabled
+		? 'Práctica de Ashtanga, Hatha, Ghosh Yoga (secuencia 26+2), Pranayama y Vipassana en Guayaquil e inmersiones itinerantes guiadas por David Layana.'
+		: 'Práctica de Ashtanga, Hatha, Ghosh Yoga (secuencia 26+2), Pranayama, meditación Vipassana e inmersiones itinerantes guiadas por David Layana.';
 
 	$ctx = array(
-		'title'       => 'Tattva Shala — Yoga Tradicional y Biomecánica en Guayaquil',
-		'description' => 'Estudio de Ashtanga, Hatha, Bikram, Pranayama y Vipassana en Guayaquil e inmersiones itinerantes guiadas por David Layana. Rigor técnico y linaje clásico.',
+		'title'       => $home_title,
+		'description' => $home_desc,
 		'canonical'   => home_url( '/' ),
 		'og_type'     => 'website',
 		'image'       => $default_img,
@@ -89,7 +83,7 @@ function tattva_get_seo_context() {
 
 	if ( is_404() ) {
 		$ctx['title']       = 'Página no encontrada — ' . $site_name;
-		$ctx['description'] = 'La ruta solicitada no existe en Tattva Shala. Explora la sede en Guayaquil, disciplinas, biblioteca y bitácora.';
+		$ctx['description'] = 'La ruta solicitada no existe en Tattva Shala. Explora disciplinas, clases, biblioteca y bitácora.';
 		$ctx['canonical']   = home_url( '/' );
 		$ctx['robots']      = 'noindex, follow';
 		return $ctx;
@@ -119,9 +113,23 @@ function tattva_get_seo_context() {
 
 	if ( is_page_template( 'page-clases.php' ) ) {
 		$ctx['title']       = 'Clases de Yoga Online: Abiertas y Sala Privada | Tattva Shala';
-		$ctx['description'] = 'Practica Ashtanga, Hatha, Pranayama y biomecánica aplicada desde casa. Sesiones abiertas en YouTube y secuencias completas en la Sala Privada de Tattva Shala.';
+		$ctx['description'] = 'Practica Ashtanga, Hatha, Ghosh Yoga (secuencia 26+2), Pranayama y biomecánica aplicada. Sesiones abiertas en YouTube y secuencias en la Sala Privada.';
 		$ctx['canonical']   = get_permalink();
 		$ctx['image']       = get_template_directory_uri() . '/assets/images/practica-biomecanica.jpg';
+		return $ctx;
+	}
+
+	if ( is_singular( 'inmersion_shala' ) ) {
+		$post_id            = get_queried_object_id();
+		$raw_cover          = get_post_meta( $post_id, '_tattva_imm_cover_url', true );
+		$imm_cover          = ! empty( $raw_cover )
+			? tattva_normalize_external_image_url( $raw_cover )
+			: ( has_post_thumbnail( $post_id ) ? (string) get_the_post_thumbnail_url( $post_id, 'tattva-editorial-wide' ) : $default_img );
+		$raw_excerpt        = has_excerpt( $post_id ) ? get_the_excerpt( $post_id ) : get_post_field( 'post_content', $post_id );
+		$ctx['title']       = wp_strip_all_tags( get_the_title( $post_id ) ) . ' — Inmersiones ' . $site_name;
+		$ctx['description'] = tattva_seo_truncate( $raw_excerpt, 155 ) ?: $ctx['description'];
+		$ctx['canonical']   = get_permalink( $post_id );
+		$ctx['image']       = $imm_cover;
 		return $ctx;
 	}
 
@@ -138,14 +146,15 @@ function tattva_get_seo_context() {
 	}
 
 	if ( is_home() ) {
-		$blog_url           = get_permalink( get_option( 'page_for_posts' ) ) ?: home_url( '/bitacora/' );
-		$active_cat         = isset( $_GET['categoria'] ) ? sanitize_key( wp_unslash( $_GET['categoria'] ) ) : '';
-		$ctx['title']       = 'Bitácora Editorial de Yoga y Viajes — ' . $site_name;
-		$ctx['description'] = 'Ensayos técnicos sobre biomecánica, Ashtanga, Hatha, Pranayama y crónicas de viaje en India, Andes y el Pacífico por David Layana.';
-		$ctx['canonical']   = $blog_url;
+		$paged      = max( 1, (int) get_query_var( 'paged' ) );
+		$blog_url   = get_permalink( get_option( 'page_for_posts' ) ) ?: home_url( '/bitacora/' );
+		$active_cat = isset( $_GET['categoria'] ) ? sanitize_key( wp_unslash( $_GET['categoria'] ) ) : '';
+
+		$ctx['title']       = ( $paged > 1 ? sprintf( 'Bitácora (Página %d) — ', $paged ) : 'Bitácora Editorial de Yoga y Viajes — ' ) . $site_name;
+		$ctx['description'] = 'Ensayos técnicos sobre biomecánica, Ashtanga, Hatha, Ghosh Yoga (secuencia 26+2), Pranayama y crónicas de viaje por David Layana.';
+		$ctx['canonical']   = $paged > 1 ? get_pagenum_link( $paged ) : $blog_url;
 		$ctx['image']       = get_template_directory_uri() . '/assets/images/cronicas-india.jpg';
 
-		// Si viene filtrado por query param ?categoria=, apuntar canonical a la URL limpia de categoría para evitar duplicados.
 		if ( in_array( $active_cat, array( 'practica-y-tecnica', 'en-ruta-y-viajes' ), true ) ) {
 			$term = get_category_by_slug( $active_cat );
 			if ( $term && ! is_wp_error( $term ) ) {
@@ -157,12 +166,17 @@ function tattva_get_seo_context() {
 	}
 
 	if ( is_category() || is_tag() || is_archive() ) {
-		$term               = get_queried_object();
-		$term_name          = single_term_title( '', false ) ?: get_the_archive_title();
-		$term_desc          = term_description();
-		$ctx['title']       = wp_strip_all_tags( $term_name ) . ' — Bitácora ' . $site_name;
+		$paged     = max( 1, (int) get_query_var( 'paged' ) );
+		$term      = get_queried_object();
+		$term_name = single_term_title( '', false ) ?: get_the_archive_title();
+		$term_desc = term_description();
+
+		$ctx['title']       = wp_strip_all_tags( $term_name ) . ( $paged > 1 ? sprintf( ' (Página %d)', $paged ) : '' ) . ' — Bitácora ' . $site_name;
 		$ctx['description'] = tattva_seo_truncate( $term_desc, 155 ) ?: sprintf( 'Archivo editorial de %s en la Bitácora de Tattva Shala: práctica tradicional, técnica y crónicas de campo.', wp_strip_all_tags( $term_name ) );
-		if ( $term instanceof WP_Term ) {
+
+		if ( $paged > 1 ) {
+			$ctx['canonical'] = get_pagenum_link( $paged );
+		} elseif ( $term instanceof WP_Term ) {
 			$link = get_term_link( $term );
 			if ( ! is_wp_error( $link ) ) {
 				$ctx['canonical'] = $link;
@@ -186,36 +200,30 @@ function tattva_get_seo_context() {
 	return $ctx;
 }
 
-/**
- * Optimiza el <title> de WordPress (30-60 caracteres, específico y con marca).
- */
 function tattva_filter_document_title_parts( $title ) {
 	if ( tattva_has_external_seo_plugin() ) {
 		return $title;
 	}
 
+	$sede_enabled = function_exists( 'tattva_is_sede_enabled' ) && tattva_is_sede_enabled();
+
 	if ( is_front_page() ) {
 		return array(
-			'title' => 'Tattva Shala — Yoga Tradicional y Biomecánica en Guayaquil',
+			'title' => $sede_enabled
+				? 'Tattva Shala — Yoga Tradicional y Biomecánica en Guayaquil'
+				: 'Tattva Shala — Yoga Tradicional, Biomecánica e Inmersiones',
 		);
 	}
 	if ( is_page_template( 'page-origen.php' ) ) {
-		return array(
-			'title' => 'Origen y Formación — David Layana | Tattva Shala',
-		);
+		return array( 'title' => 'Origen y Formación — David Layana | Tattva Shala' );
 	}
 	if ( is_page_template( 'page-clases.php' ) ) {
-		return array(
-			'title' => 'Clases de Yoga Online: Abiertas y Privadas | Tattva Shala',
-		);
+		return array( 'title' => 'Clases de Yoga Online: Abiertas y Privadas | Tattva Shala' );
 	}
 	return $title;
 }
 add_filter( 'document_title_parts', 'tattva_filter_document_title_parts', 20 );
 
-/**
- * Emite meta description, robots, canonical, OpenGraph y Twitter Cards en wp_head.
- */
 function tattva_output_seo_meta_tags() {
 	if ( tattva_has_external_seo_plugin() ) {
 		return;
@@ -229,12 +237,10 @@ function tattva_output_seo_meta_tags() {
 	echo '<meta name="description" content="' . esc_attr( $ctx['description'] ) . '">' . "\n";
 	echo '<meta name="robots" content="' . esc_attr( $ctx['robots'] ) . '">' . "\n";
 
-	// Evita duplicar rel="canonical" si WordPress ya lo imprimió en entradas/páginas singulares.
 	if ( ! is_singular() && ! empty( $ctx['canonical'] ) ) {
 		echo '<link rel="canonical" href="' . esc_url( $ctx['canonical'] ) . '">' . "\n";
 	}
 
-	// OpenGraph.
 	echo '<meta property="og:locale" content="' . esc_attr( $locale ) . '">' . "\n";
 	echo '<meta property="og:type" content="' . esc_attr( $ctx['og_type'] ) . '">' . "\n";
 	echo '<meta property="og:site_name" content="' . esc_attr( $site_name ) . '">' . "\n";
@@ -246,7 +252,6 @@ function tattva_output_seo_meta_tags() {
 		echo '<meta property="og:image:alt" content="' . esc_attr( $ctx['title'] ) . '">' . "\n";
 	}
 
-	// Metadatos adicionales para artículos de la Bitácora.
 	if ( is_singular( 'post' ) ) {
 		$post_id = get_queried_object_id();
 		echo '<meta property="article:published_time" content="' . esc_attr( get_the_date( DATE_W3C, $post_id ) ) . '">' . "\n";
@@ -257,7 +262,6 @@ function tattva_output_seo_meta_tags() {
 		}
 	}
 
-	// Twitter / X Cards.
 	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
 	echo '<meta name="twitter:title" content="' . esc_attr( $ctx['title'] ) . '">' . "\n";
 	echo '<meta name="twitter:description" content="' . esc_attr( $ctx['description'] ) . '">' . "\n";
@@ -268,26 +272,36 @@ function tattva_output_seo_meta_tags() {
 add_action( 'wp_head', 'tattva_output_seo_meta_tags', 2 );
 
 /**
- * Excluye la página privada de redacción (/redactar/) del sitemap XML nativo de WordPress.
+ * Excluye del sitemap XML nativo la página privada /redactar/ y cualquier inmersión sin página pública habilitada.
  */
-function tattva_exclude_private_pages_from_sitemap( $args, $post_type ) {
-	if ( 'page' !== $post_type ) {
-		return $args;
+function tattva_exclude_private_content_from_sitemap( $args, $post_type ) {
+	if ( 'page' === $post_type ) {
+		$private_pages = get_pages(
+			array(
+				'meta_key'   => '_wp_page_template',
+				'meta_value' => 'page-redactar.php',
+			)
+		);
+		if ( ! empty( $private_pages ) ) {
+			$exclude_ids          = wp_list_pluck( $private_pages, 'ID' );
+			$existing_excluded    = isset( $args['post__not_in'] ) ? (array) $args['post__not_in'] : array();
+			$args['post__not_in'] = array_unique( array_merge( $existing_excluded, $exclude_ids ) );
+		}
 	}
-	$private_pages = get_pages(
-		array(
-			'meta_key'   => '_wp_page_template',
-			'meta_value' => 'page-redactar.php',
-		)
-	);
-	if ( ! empty( $private_pages ) ) {
-		$exclude_ids         = wp_list_pluck( $private_pages, 'ID' );
-		$existing_excluded   = isset( $args['post__not_in'] ) ? (array) $args['post__not_in'] : array();
-		$args['post__not_in'] = array_unique( array_merge( $existing_excluded, $exclude_ids ) );
+
+	if ( 'inmersion_shala' === $post_type ) {
+		$args['meta_query'] = array(
+			array(
+				'key'     => '_tattva_imm_enable_single',
+				'value'   => '1',
+				'compare' => '=',
+			),
+		);
 	}
+
 	return $args;
 }
-add_filter( 'wp_sitemaps_posts_query_args', 'tattva_exclude_private_pages_from_sitemap', 10, 2 );
+add_filter( 'wp_sitemaps_posts_query_args', 'tattva_exclude_private_content_from_sitemap', 10, 2 );
 
 /**
  * =========================================================================
@@ -302,10 +316,11 @@ function tattva_output_json_ld_schema() {
 	$home_url    = trailingslashit( home_url( '/' ) );
 	$site_name   = get_bloginfo( 'name' ) ?: 'Tattva Shala';
 	$default_img = tattva_seo_default_image_url();
+	$sede        = function_exists( 'tattva_get_sede_settings' ) ? tattva_get_sede_settings() : array( 'enabled' => false );
 
-	// Recolecta perfiles oficiales del Customizer para sameAs (excluyendo WhatsApp).
+	// Perfiles oficiales (Instagram, Facebook, YouTube, LinkedIn — nunca vacíos).
 	$same_as = array();
-	foreach ( array( 'tattva_social_instagram', 'tattva_social_youtube', 'tattva_social_tiktok', 'tattva_social_linkedin' ) as $mod ) {
+	foreach ( array( 'tattva_social_instagram', 'tattva_social_facebook', 'tattva_social_youtube', 'tattva_social_linkedin' ) as $mod ) {
 		$u = tattva_sanitize_external_url( get_theme_mod( $mod, '' ) );
 		if ( '' !== $u ) {
 			$same_as[] = $u;
@@ -318,7 +333,7 @@ function tattva_output_json_ld_schema() {
 
 	$graph = array();
 
-	// 1. WebSite (global).
+	// 1. WebSite.
 	$graph[] = array(
 		'@type'      => 'WebSite',
 		'@id'        => $site_id,
@@ -328,29 +343,71 @@ function tattva_output_json_ld_schema() {
 		'publisher'  => array( '@id' => $org_id ),
 	);
 
-	// 2. LocalBusiness / ExerciseGym (Tattva Shala Guayaquil).
-	$org = array(
-		'@type'       => array( 'ExerciseGym', 'LocalBusiness' ),
-		'@id'         => $org_id,
-		'name'        => $site_name,
-		'url'         => $home_url,
-		'description' => 'Estudio dedicado al yoga tradicional (Ashtanga, Hatha, Bikram), Pranayama, biomecánica aplicada y meditación Vipassana en Guayaquil e inmersiones itinerantes.',
-		'image'       => $default_img,
-		'founder'     => array( '@id' => $person_id ),
-		'address'     => array(
-			'@type'           => 'PostalAddress',
-			'addressLocality' => 'Guayaquil',
-			'addressRegion'   => 'Guayas',
-			'addressCountry'  => 'EC',
-		),
-		'areaServed'  => array( 'Ecuador', 'Perú', 'India', 'Online' ),
-	);
+	// 2. Organization o LocalBusiness/ExerciseGym (solo LocalBusiness físico si Sede Guayaquil está habilitada).
+	if ( ! empty( $sede['enabled'] ) ) {
+		$org = array(
+			'@type'       => array( 'ExerciseGym', 'LocalBusiness' ),
+			'@id'         => $org_id,
+			'name'        => ! empty( $sede['public_name'] ) ? $sede['public_name'] : $site_name,
+			'url'         => $home_url,
+			'description' => 'Estudio dedicado al yoga tradicional (Ashtanga, Hatha, Ghosh Yoga secuencia 26+2), Pranayama, biomecánica aplicada y meditación Vipassana en Guayaquil e inmersiones itinerantes.',
+			'image'       => $default_img,
+			'founder'     => array( '@id' => $person_id ),
+			'address'     => array(
+				'@type'           => 'PostalAddress',
+				'addressLocality' => 'Guayaquil',
+				'addressRegion'   => 'Guayas',
+				'addressCountry'  => 'EC',
+			),
+		);
+
+		if ( ! empty( $sede['address_sector'] ) ) {
+			$org['address']['streetAddress'] = $sede['address_sector'];
+		}
+		if ( ! empty( $sede['postal_code'] ) ) {
+			$org['address']['postalCode'] = $sede['postal_code'];
+		}
+		if ( '' !== $sede['lat'] && '' !== $sede['lng'] ) {
+			$org['geo'] = array(
+				'@type'     => 'GeoCoordinates',
+				'latitude'  => (float) $sede['lat'],
+				'longitude' => (float) $sede['lng'],
+			);
+		}
+		if ( ! empty( $sede['maps_url'] ) ) {
+			$org['hasMap'] = $sede['maps_url'];
+		}
+		if ( ! empty( $sede['phone'] ) ) {
+			$org['telephone'] = $sede['phone'];
+		}
+		if ( ! empty( $sede['email'] ) ) {
+			$org['email'] = $sede['email'];
+		}
+		if ( ! empty( $sede['hours_schema'] ) ) {
+			$org['openingHours'] = array_values( array_filter( array_map( 'trim', explode( ',', $sede['hours_schema'] ) ) ) );
+		}
+	} else {
+		$org = array(
+			'@type'       => 'Organization',
+			'@id'         => $org_id,
+			'name'        => $site_name,
+			'url'         => $home_url,
+			'description' => 'Proyecto de yoga tradicional (Ashtanga, Hatha, Ghosh Yoga secuencia 26+2), Pranayama, biomecánica aplicada, meditación Vipassana e inmersiones itinerantes guiado por David Layana.',
+			'image'       => $default_img,
+			'founder'     => array( '@id' => $person_id ),
+		);
+		$contact_email = get_theme_mod( 'tattva_contact_email', '' );
+		if ( ! empty( $contact_email ) ) {
+			$org['email'] = $contact_email;
+		}
+	}
+
 	if ( ! empty( $same_as ) ) {
 		$org['sameAs'] = $same_as;
 	}
 	$graph[] = $org;
 
-	// 3. Person (David Layana + credencial 200h AATM Yogshala).
+	// 3. Person (David Layana).
 	$person = array(
 		'@type'         => 'Person',
 		'@id'           => $person_id,
@@ -358,7 +415,7 @@ function tattva_output_json_ld_schema() {
 		'url'           => tattva_get_origen_url(),
 		'jobTitle'      => 'Instructor de Yoga Tradicional y Meditación',
 		'worksFor'      => array( '@id' => $org_id ),
-		'knowsAbout'    => array( 'Ashtanga Vinyasa Yoga', 'Hatha Yoga', 'Bikram Yoga 26+2', 'Pranayama', 'Meditación Vipassana', 'Biomecánica aplicada al yoga' ),
+		'knowsAbout'    => array( 'Ashtanga Vinyasa Yoga', 'Hatha Yoga', 'Ghosh Yoga secuencia 26+2', 'Pranayama', 'Meditación Vipassana', 'Biomecánica aplicada al yoga' ),
 		'hasCredential' => array(
 			'@type'              => 'EducationalOccupationalCredential',
 			'name'               => '200-Hour Yoga Teacher Training (RYS 200)',
@@ -374,46 +431,125 @@ function tattva_output_json_ld_schema() {
 	}
 	$graph[] = $person;
 
-	// 4. Contexto específico: Portada (Eventos de Inmersiones Activas).
-	if ( is_front_page() && function_exists( 'tattva_get_inmersiones_split' ) ) {
-		$split = tattva_get_inmersiones_split();
-		foreach ( $split['activas'] as $imm ) {
-			if ( empty( $imm['start_date'] ) ) {
-				continue;
+	// 4. Portada: Eventos de Inmersiones Activas reales + FAQPage solo si está publicado.
+	if ( is_front_page() ) {
+		if ( function_exists( 'tattva_get_inmersiones_split' ) ) {
+			$split = tattva_get_inmersiones_split();
+			foreach ( $split['activas'] as $imm ) {
+				if ( empty( $imm['start_date'] ) ) {
+					continue;
+				}
+				$offer_url = ! empty( $imm['permalink'] ) ? $imm['permalink'] : ( $home_url . '#en-ruta' );
+				$graph[]   = array(
+					'@type'               => 'Event',
+					'name'                => $imm['title'],
+					'description'         => $imm['excerpt'] ?: $imm['title'],
+					'startDate'           => $imm['start_date'],
+					'endDate'             => $imm['end_date'] ?: $imm['start_date'],
+					'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+					'eventStatus'         => 'https://schema.org/EventScheduled',
+					'image'               => array( $imm['cover_url'] ),
+					'location'            => array(
+						'@type' => 'Place',
+						'name'  => $imm['location'],
+					),
+					'organizer'           => array( '@id' => $org_id ),
+					'performer'           => array( '@id' => $person_id ),
+					'offers'              => array(
+						'@type'        => 'Offer',
+						'url'          => $offer_url,
+						'availability' => $imm['is_full'] ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+					),
+				);
 			}
-			$event = array(
+		}
+
+		if ( function_exists( 'tattva_get_confianza_settings' ) ) {
+			$conf = tattva_get_confianza_settings();
+			if ( ! empty( $conf['faq_enabled'] ) && ! empty( $conf['faqs'] ) ) {
+				$faq_entities = array();
+				foreach ( $conf['faqs'] as $faq ) {
+					if ( ! empty( $faq['q'] ) && ! empty( $faq['a'] ) ) {
+						$faq_entities[] = array(
+							'@type'          => 'Question',
+							'name'           => $faq['q'],
+							'acceptedAnswer' => array(
+								'@type' => 'Answer',
+								'text'  => $faq['a'],
+							),
+						);
+					}
+				}
+				if ( ! empty( $faq_entities ) ) {
+					$graph[] = array(
+						'@type'      => 'FAQPage',
+						'mainEntity' => $faq_entities,
+					);
+				}
+			}
+		}
+	}
+
+	// 5. Página individual de Inmersión (Event + BreadcrumbList).
+	if ( is_singular( 'inmersion_shala' ) ) {
+		$post_id = get_queried_object_id();
+		$start   = get_post_meta( $post_id, '_tattva_imm_start_date', true );
+		$end     = get_post_meta( $post_id, '_tattva_imm_end_date', true ) ?: $start;
+		$loc     = get_post_meta( $post_id, '_tattva_imm_location', true );
+		$total   = max( 1, (int) ( get_post_meta( $post_id, '_tattva_imm_spots_total', true ) ?: 14 ) );
+		$booked  = max( 0, (int) get_post_meta( $post_id, '_tattva_imm_spots_booked', true ) );
+		$raw_cov = get_post_meta( $post_id, '_tattva_imm_cover_url', true );
+		$cover   = ! empty( $raw_cov )
+			? tattva_normalize_external_image_url( $raw_cov )
+			: ( has_post_thumbnail( $post_id ) ? (string) get_the_post_thumbnail_url( $post_id, 'tattva-editorial-wide' ) : $default_img );
+
+		if ( ! empty( $start ) && ! empty( $loc ) ) {
+			$graph[] = array(
 				'@type'               => 'Event',
-				'name'                => $imm['title'],
-				'description'         => $imm['excerpt'] ?: $imm['title'],
-				'startDate'           => $imm['start_date'],
-				'endDate'             => $imm['end_date'] ?: $imm['start_date'],
+				'name'                => wp_strip_all_tags( get_the_title( $post_id ) ),
+				'description'         => tattva_seo_truncate( has_excerpt( $post_id ) ? get_the_excerpt( $post_id ) : get_post_field( 'post_content', $post_id ), 160 ),
+				'startDate'           => $start,
+				'endDate'             => $end,
 				'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
 				'eventStatus'         => 'https://schema.org/EventScheduled',
-				'image'               => array( $imm['cover_url'] ),
+				'image'               => array( $cover ),
 				'location'            => array(
 					'@type' => 'Place',
-					'name'  => $imm['location'],
+					'name'  => $loc,
 				),
 				'organizer'           => array( '@id' => $org_id ),
 				'performer'           => array( '@id' => $person_id ),
 				'offers'              => array(
 					'@type'        => 'Offer',
-					'url'          => $home_url . '#en-ruta',
-					'availability' => $imm['is_full'] ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+					'url'          => get_permalink( $post_id ),
+					'availability' => ( $booked >= $total ) ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
 				),
 			);
-			$graph[] = $event;
 		}
+
+		$graph[] = array(
+			'@type'           => 'BreadcrumbList',
+			'itemListElement' => array(
+				array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => $home_url ),
+				array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Inmersiones', 'item' => $home_url . '#en-ruta' ),
+				array( '@type' => 'ListItem', 'position' => 3, 'name' => wp_strip_all_tags( get_the_title( $post_id ) ), 'item' => get_permalink( $post_id ) ),
+			),
+		);
 	}
 
-	// 5. Contexto específico: Artículo individual de la Bitácora (BlogPosting + BreadcrumbList).
+	// 6. Artículo individual de la Bitácora (BlogPosting + BreadcrumbList).
 	if ( is_singular( 'post' ) ) {
-		$post_id    = get_queried_object_id();
-		$cover_url  = tattva_get_post_cover_url( $post_id, 'tattva-editorial-wide' ) ?: $default_img;
-		$cats       = get_the_category( $post_id );
+		$post_id     = get_queried_object_id();
+		$cover_url   = tattva_get_post_cover_url( $post_id, 'tattva-editorial-wide' ) ?: $default_img;
+		$cats        = get_the_category( $post_id );
 		$primary_cat = ! empty( $cats ) ? $cats[0] : null;
-		$word_count = str_word_count( wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) );
-		$excerpt    = has_excerpt( $post_id ) ? get_the_excerpt( $post_id ) : get_post_field( 'post_content', $post_id );
+		$word_count  = str_word_count( wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) );
+		$excerpt     = has_excerpt( $post_id ) ? get_the_excerpt( $post_id ) : get_post_field( 'post_content', $post_id );
+		$author_name = function_exists( 'tattva_get_public_author_name' ) ? tattva_get_public_author_name( $post_id ) : 'David Layana';
+
+		$author_node = ( 'David Layana' === $author_name )
+			? array( '@id' => $person_id )
+			: array( '@type' => 'Person', 'name' => $author_name );
 
 		$article = array(
 			'@type'            => 'BlogPosting',
@@ -425,7 +561,7 @@ function tattva_output_json_ld_schema() {
 			'dateModified'     => get_the_modified_date( DATE_W3C, $post_id ),
 			'wordCount'        => $word_count,
 			'inLanguage'       => 'es',
-			'author'           => array( '@id' => $person_id ),
+			'author'           => $author_node,
 			'publisher'        => array( '@id' => $org_id ),
 			'mainEntityOfPage' => array(
 				'@type' => 'WebPage',
@@ -438,18 +574,8 @@ function tattva_output_json_ld_schema() {
 		$graph[] = $article;
 
 		$crumbs = array(
-			array(
-				'@type'    => 'ListItem',
-				'position' => 1,
-				'name'     => 'Inicio',
-				'item'     => $home_url,
-			),
-			array(
-				'@type'    => 'ListItem',
-				'position' => 2,
-				'name'     => 'Bitácora',
-				'item'     => get_permalink( get_option( 'page_for_posts' ) ) ?: home_url( '/bitacora/' ),
-			),
+			array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => $home_url ),
+			array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Bitácora', 'item' => get_permalink( get_option( 'page_for_posts' ) ) ?: home_url( '/bitacora/' ) ),
 		);
 		$pos = 3;
 		if ( $primary_cat ) {
@@ -472,7 +598,7 @@ function tattva_output_json_ld_schema() {
 		);
 	}
 
-	// 6. Contexto específico: Página Origen (ProfilePage + BreadcrumbList).
+	// 7. Página Origen (ProfilePage + BreadcrumbList).
 	if ( is_page_template( 'page-origen.php' ) ) {
 		$graph[] = array(
 			'@type'      => 'ProfilePage',
@@ -485,23 +611,13 @@ function tattva_output_json_ld_schema() {
 		$graph[] = array(
 			'@type'           => 'BreadcrumbList',
 			'itemListElement' => array(
-				array(
-					'@type'    => 'ListItem',
-					'position' => 1,
-					'name'     => 'Inicio',
-					'item'     => $home_url,
-				),
-				array(
-					'@type'    => 'ListItem',
-					'position' => 2,
-					'name'     => 'Origen · Acerca de mí',
-					'item'     => get_permalink(),
-				),
+				array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => $home_url ),
+				array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Origen · Acerca de mí', 'item' => get_permalink() ),
 			),
 		);
 	}
 
-	// 7. Contexto específico: Página Clases (Solo videos PÚBLICOS en VideoObject; jamás privados).
+	// 8. Página Clases (Solo videos PÚBLICOS en VideoObject).
 	if ( is_page_template( 'page-clases.php' ) ) {
 		$pub_query = new WP_Query(
 			array(
@@ -510,15 +626,8 @@ function tattva_output_json_ld_schema() {
 				'posts_per_page' => 12,
 				'meta_query'     => array(
 					'relation' => 'OR',
-					array(
-						'key'     => '_tattva_class_access',
-						'value'   => 'publica',
-						'compare' => '=',
-					),
-					array(
-						'key'     => '_tattva_class_access',
-						'compare' => 'NOT EXISTS',
-					),
+					array( 'key' => '_tattva_class_access', 'value' => 'publica', 'compare' => '=' ),
+					array( 'key' => '_tattva_class_access', 'compare' => 'NOT EXISTS' ),
 				),
 			)
 		);
@@ -560,18 +669,8 @@ function tattva_output_json_ld_schema() {
 		$graph[] = array(
 			'@type'           => 'BreadcrumbList',
 			'itemListElement' => array(
-				array(
-					'@type'    => 'ListItem',
-					'position' => 1,
-					'name'     => 'Inicio',
-					'item'     => $home_url,
-				),
-				array(
-					'@type'    => 'ListItem',
-					'position' => 2,
-					'name'     => 'Clases',
-					'item'     => get_permalink(),
-				),
+				array( '@type' => 'ListItem', 'position' => 1, 'name' => 'Inicio', 'item' => $home_url ),
+				array( '@type' => 'ListItem', 'position' => 2, 'name' => 'Clases', 'item' => get_permalink() ),
 			),
 		);
 	}
@@ -587,8 +686,6 @@ add_action( 'wp_head', 'tattva_output_json_ld_schema', 3 );
 
 /**
  * Helper visual reutilizable para Migas de Pan (Breadcrumbs) editoriales.
- *
- * @param array $items Arreglo de elementos [ ['label' => '...', 'url' => '...'], ... ].
  */
 function tattva_render_breadcrumbs( $items ) {
 	if ( empty( $items ) ) {
