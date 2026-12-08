@@ -6,14 +6,14 @@
  * y manejadores privados para el Estudio de Redacción estilo Substack (page-redactar.php).
  *
  * @package Tattva_Shala
- * @version 2.4.0
+ * @version 2.5.0
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'TATTVA_VERSION', '2.4.0' );
+define( 'TATTVA_VERSION', '2.5.0' );
 
 /**
  * 1. Configuración base del tema y soportes de WordPress.
@@ -155,16 +155,6 @@ add_filter( 'wp_resource_hints', 'tattva_resource_hints', 10, 2 );
 remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
 remove_action( 'wp_print_styles', 'print_emoji_styles' );
 remove_action( 'wp_head', 'wp_generator' );
-
-/**
- * Evitar indexación en buscadores de la página privada de redacción.
- */
-function tattva_noindex_studio_page() {
-	if ( is_page_template( 'page-redactar.php' ) ) {
-		echo '<meta name="robots" content="noindex, nofollow">' . "\n";
-	}
-}
-add_action( 'wp_head', 'tattva_noindex_studio_page', 1 );
 
 /**
  * 4. Customizer: Hero Video, WhatsApp de la Shala y Cupos en Tiempo Real.
@@ -1003,9 +993,16 @@ function tattva_enhance_external_editorial_media( $content ) {
 				return $matches[0];
 			}
 
+			$fallback_alt = sprintf(
+				/* translators: %s: post title */
+				__( 'Fotografía editorial — %s', 'tattva-shala' ),
+				wp_strip_all_tags( get_the_title() )
+			);
+
 			return sprintf(
-				'<figure class="tattva-editorial-figure alignwide"><img src="%s" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>',
-				esc_url( $hd_url )
+				'<figure class="tattva-editorial-figure alignwide"><img src="%s" alt="%s" loading="lazy" decoding="async" referrerpolicy="no-referrer"></figure>',
+				esc_url( $hd_url ),
+				esc_attr( $fallback_alt )
 			);
 		},
 		$content
@@ -1033,9 +1030,65 @@ function tattva_enhance_external_editorial_media( $content ) {
 		$content
 	);
 
+	// 3. Envolver iframes de YouTube/Vimeo sueltos (Postie / oEmbed / HTML manual) en contenedores centrados responsivos.
+	$content = preg_replace_callback(
+		'#(?:<p>\s*)?(<iframe\b[^>]*src=(["\'])https?://(?:www\.)?(?:youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)/[^"\']+\2[^>]*>\s*</iframe>)(?:\s*</p>)?#i',
+		function ( $matches ) {
+			$iframe = $matches[1];
+			// Evitar doble envoltorio si ya fue procesado por embed_oembed_html.
+			if ( false !== strpos( $iframe, 'data-tattva-wrapped="1"' ) ) {
+				return $matches[0];
+			}
+
+			$is_vertical = false;
+			if ( preg_match( '/width=["\']?(\d+)/i', $iframe, $wm ) && preg_match( '/height=["\']?(\d+)/i', $iframe, $hm ) ) {
+				if ( (int) $hm[1] > (int) $wm[1] ) {
+					$is_vertical = true;
+				}
+			}
+			if ( false !== stripos( $iframe, '/shorts/' ) ) {
+				$is_vertical = true;
+			}
+
+			$iframe = preg_replace( '/<iframe\b/i', '<iframe data-tattva-wrapped="1" loading="lazy"', $iframe, 1 );
+			$class  = $is_vertical ? 'tattva-video-embed tattva-video-vertical' : 'tattva-video-embed tattva-video-landscape';
+
+			return '<div class="' . $class . '">' . $iframe . '</div>';
+		},
+		$content
+	);
+
 	return $content;
 }
 add_filter( 'the_content', 'tattva_enhance_external_editorial_media', 20 );
+
+/**
+ * Envuelve automáticamente los oEmbeds de YouTube (incluyendo Shorts verticales 9:16) y Vimeo
+ * en contenedores centrados y responsivos que jamás se desbordan ni se cortan en móvil.
+ */
+function tattva_wrap_oembed_videos( $html, $url ) {
+	if ( is_admin() || empty( $html ) ) {
+		return $html;
+	}
+
+	$is_video_provider = (bool) preg_match( '#(youtube\.com|youtu\.be|vimeo\.com)#i', (string) $url );
+	if ( ! $is_video_provider ) {
+		return $html;
+	}
+
+	$is_vertical = ( false !== stripos( (string) $url, '/shorts/' ) );
+	if ( ! $is_vertical && preg_match( '/width=["\']?(\d+)/i', $html, $wm ) && preg_match( '/height=["\']?(\d+)/i', $html, $hm ) ) {
+		if ( (int) $hm[1] > (int) $wm[1] ) {
+			$is_vertical = true;
+		}
+	}
+
+	$wrapped_iframe = preg_replace( '/<iframe\b/i', '<iframe data-tattva-wrapped="1" loading="lazy"', $html, 1 );
+	$class          = $is_vertical ? 'tattva-video-embed tattva-video-vertical' : 'tattva-video-embed tattva-video-landscape';
+
+	return '<div class="' . $class . '">' . $wrapped_iframe . '</div>';
+}
+add_filter( 'embed_oembed_html', 'tattva_wrap_oembed_videos', 10, 2 );
 
 /**
  * =========================================================================
@@ -1090,8 +1143,8 @@ function tattva_format_substack_body( $raw_text ) {
 			continue;
 		}
 
-		// URL directa de YouTube / Vimeo en línea propia -> Embed fluido WordPress.
-		if ( preg_match( '#^https?://(www\.)?(youtube\.com/watch\?v=|youtu\.be/|vimeo\.com/)[^\s]+$#i', $block ) ) {
+		// URL directa de YouTube (incluyendo Shorts) / Vimeo en línea propia -> Embed fluido WordPress.
+		if ( preg_match( '#^https?://(www\.)?(youtube\.com/(watch\?v=|shorts/)|youtu\.be/|vimeo\.com/)[^\s]+$#i', $block ) ) {
 			$html[] = esc_url_raw( $block );
 			continue;
 		}
@@ -1395,7 +1448,8 @@ function tattva_get_pillar_image_url( $pillar_index, $fallback_filename ) {
 }
 
 /**
- * 10. Carga de módulos especializados (Inmersiones + Geolocalizador + Clases + WooCommerce Digital).
+ * 10. Carga de módulos especializados (Inmersiones + Geolocalizador + Clases + WooCommerce Digital + SEO/Schema).
  */
 require_once get_template_directory() . '/inc/itinerario-y-ubicacion.php';
 require_once get_template_directory() . '/inc/clases-y-libreria.php';
+require_once get_template_directory() . '/inc/seo-y-schema.php';

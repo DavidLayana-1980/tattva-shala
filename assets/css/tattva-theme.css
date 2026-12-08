@@ -17,6 +17,11 @@
   --font-devanagari: "Noto Serif Devanagari", "Cormorant Garamond", serif;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background-color: var(--tattva-linen);
   color: var(--tattva-charcoal);
@@ -55,8 +60,16 @@ body.admin-bar #site-header {
 }
 
 /* Prosa editorial estilo revista Cereal / Kinfolk para single.php */
+.tattva-single-cover {
+  width: 100%;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
 .tattva-prose {
-  font-size: 1rem;
+  width: 100%;
+  font-size: 1.0625rem;
   line-height: 1.85;
   color: rgba(28, 34, 38, 0.92);
 }
@@ -125,10 +138,10 @@ body.admin-bar #site-header {
   color: var(--tattva-slate);
 }
 
-/* Bloques anchos y videos fluidos de Gutenberg */
+/* Bloques anchos y videos fluidos (horizontales 16:9 y verticales/Shorts 9:16) */
 .tattva-prose .alignwide {
   max-width: 1120px;
-  width: min(1120px, 92vw);
+  width: min(1120px, calc(100vw - 3rem));
   margin-left: 50%;
   transform: translateX(-50%);
 }
@@ -140,23 +153,83 @@ body.admin-bar #site-header {
   transform: translateX(-50%);
 }
 
+.tattva-prose .tattva-video-embed {
+  position: relative;
+  width: 100%;
+  margin: 2.5rem auto;
+  background: var(--tattva-charcoal);
+  overflow: hidden;
+}
+
+.tattva-prose .tattva-video-landscape {
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.tattva-prose .tattva-video-vertical {
+  max-width: min(460px, 100%);
+  aspect-ratio: 9 / 16;
+}
+
+.tattva-prose .tattva-video-embed iframe,
+.tattva-prose .tattva-video-embed video {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  border: 0;
+  display: block;
+}
+
+.tattva-prose .wp-block-embed {
+  margin: 2.5rem auto;
+  width: 100%;
+  max-width: 100%;
+}
+
 .tattva-prose .wp-block-embed__wrapper,
 .tattva-prose .wp-block-video {
   position: relative;
   aspect-ratio: 16 / 9;
   width: 100%;
+  max-width: 100%;
   background: var(--tattva-charcoal);
-  margin: 2.5rem 0;
+  margin: 2.5rem auto;
   overflow: hidden;
 }
 
+.tattva-prose .wp-block-embed.is-type-video .wp-block-embed__wrapper:has(.tattva-video-vertical) {
+  aspect-ratio: auto;
+  background: transparent;
+  overflow: visible;
+}
+
 .tattva-prose .wp-block-embed__wrapper iframe,
+.tattva-prose .wp-block-video video,
+.tattva-prose > iframe,
+.tattva-prose p > iframe {
+  width: 100%;
+  max-width: 100%;
+  border: 0;
+}
+
+.tattva-prose .wp-block-embed__wrapper > iframe,
 .tattva-prose .wp-block-video video {
   position: absolute;
   inset: 0;
-  width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+@media (max-width: 640px) {
+  .tattva-prose {
+    font-size: 1rem;
+  }
+
+  .tattva-prose .tattva-video-vertical {
+    max-width: 100%;
+  }
 }
 
 /* Estilizado minimalista para wp_login_form en page-redactar.php */

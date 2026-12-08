@@ -23,6 +23,9 @@ $whatsapp_reserve   = tattva_whatsapp_url( 'Hola David, quisiera consultar horar
 </head>
 <body <?php body_class( 'bg-[#F4F1EA] text-[#1C2226] antialiased selection:bg-[#B8865B]/25 selection:text-[#1C2226]' ); ?>>
 <?php wp_body_open(); ?>
+<a href="#primary" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:px-4 focus:py-2 focus:bg-[#1C2226] focus:text-[#F4F1EA] focus:text-xs">
+	<?php esc_html_e( 'Saltar al contenido principal', 'tattva-shala' ); ?>
+</a>
 
 <?php if ( $preloader_enabled ) : ?>
 	<div
@@ -66,6 +69,7 @@ $whatsapp_reserve   = tattva_whatsapp_url( 'Hola David, quisiera consultar horar
 		<!-- Zona 1: Wordmark limpio -->
 		<a
 			href="<?php echo esc_url( home_url( '/' ) ); ?>"
+			aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) . ' — ' . __( 'Inicio', 'tattva-shala' ) ); ?>"
 			class="font-logo text-[26px] md:text-[30px] tracking-[0.06em] whitespace-nowrap shrink-0 leading-none"
 		>
 			<?php bloginfo( 'name' ); ?>
@@ -130,7 +134,7 @@ $whatsapp_reserve   = tattva_whatsapp_url( 'Hola David, quisiera consultar horar
 	</div>
 
 	<div id="mobile-nav-drawer" data-mobile-drawer class="hidden lg:hidden bg-[#F4F1EA] border-t border-hairline px-6 py-6 text-[#1C2226]">
-		<nav class="flex flex-col divide-y divide-hairline">
+		<nav aria-label="<?php esc_attr_e( 'Navegación móvil', 'tattva-shala' ); ?>" class="flex flex-col divide-y divide-hairline">
 			<a href="<?php echo esc_url( tattva_get_origen_url() ); ?>" class="py-3.5 text-base font-editorial">Origen · Acerca de mí</a>
 			<a href="<?php echo esc_url( home_url( '/#sede' ) ); ?>" class="py-3.5 text-base font-editorial">Sede Guayaquil</a>
 			<a href="<?php echo esc_url( home_url( '/#disciplinas' ) ); ?>" class="py-3.5 text-base font-editorial">Disciplinas</a>

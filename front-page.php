@@ -231,7 +231,16 @@ $estante_obra_propia = new WP_Query(
 					<source src="<?php echo esc_url( $hero_video_url ); ?>" type="video/mp4">
 				</video>
 			<?php else : ?>
-				<img src="<?php echo esc_url( $hero_poster_url ); ?>" alt="<?php esc_attr_e( 'Tattva Shala práctica tradicional', 'tattva-shala' ); ?>" class="w-full h-full object-cover object-center hero-ambient-motion">
+				<img
+					src="<?php echo esc_url( $hero_poster_url ); ?>"
+					alt="<?php esc_attr_e( 'Práctica de yoga tradicional en Tattva Shala Guayaquil — Ashtanga, Hatha y Biomecánica', 'tattva-shala' ); ?>"
+					width="1920"
+					height="1080"
+					loading="eager"
+					fetchpriority="high"
+					decoding="async"
+					class="w-full h-full object-cover object-center hero-ambient-motion"
+				>
 			<?php endif; ?>
 			<div class="absolute inset-0 bg-gradient-to-t from-[#1C2226]/88 via-[#1C2226]/42 to-[#1C2226]/38"></div>
 		</div>
@@ -307,7 +316,7 @@ $estante_obra_propia = new WP_Query(
 
 				<figure class="lg:col-span-6 flex flex-col reveal-section">
 					<div class="flex-1 overflow-hidden bg-[#EBE6DC] min-h-[340px]">
-						<img src="<?php echo esc_url( $img_base . 'sede-guayaquil.jpg' ); ?>" alt="Interior de Tattva Shala Guayaquil" loading="lazy" class="w-full h-full object-cover">
+						<img src="<?php echo esc_url( $img_base . 'sede-guayaquil.jpg' ); ?>" alt="Interior de la sala permanente de yoga tradicional Tattva Shala en Guayaquil" width="1200" height="900" loading="lazy" decoding="async" class="w-full h-full object-cover">
 					</div>
 					<figcaption class="mt-3 text-xs font-editorial italic text-[#526670]">
 						Fig. 1 — Sede permanente, Guayaquil. Materiales nobles y luz natural.
@@ -328,11 +337,13 @@ $estante_obra_propia = new WP_Query(
 				<p class="text-sm text-[#526670] max-w-md">Selecciona una disciplina para revisar su enfoque biomecánico y horarios en sede o en ruta.</p>
 			</div>
 
-			<div role="tablist" class="mt-8 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 border-b border-hairline">
+			<div role="tablist" aria-label="<?php esc_attr_e( 'Disciplinas de Tattva Shala', 'tattva-shala' ); ?>" class="mt-8 flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 border-b border-hairline">
 				<?php foreach ( $practices as $index => $item ) : ?>
 					<button
 						type="button"
 						role="tab"
+						id="tab-<?php echo esc_attr( $item['id'] ); ?>"
+						aria-controls="panel-<?php echo esc_attr( $item['id'] ); ?>"
 						data-practice-tab="<?php echo esc_attr( $item['id'] ); ?>"
 						aria-selected="<?php echo 0 === $index ? 'true' : 'false'; ?>"
 						class="px-5 py-3 text-[13px] font-medium tracking-[0.04em] transition-colors whitespace-nowrap shrink-0 cursor-pointer border-b-2 -mb-[9px] <?php echo 0 === $index ? 'border-[#B8865B] text-[#1C2226] bg-[#F4F1EA]' : 'border-transparent text-[#526670] hover:text-[#1C2226]'; ?>"
@@ -346,12 +357,14 @@ $estante_obra_propia = new WP_Query(
 				<?php foreach ( $practices as $index => $item ) : ?>
 					<div
 						role="tabpanel"
+						id="panel-<?php echo esc_attr( $item['id'] ); ?>"
+						aria-labelledby="tab-<?php echo esc_attr( $item['id'] ); ?>"
 						data-practice-panel="<?php echo esc_attr( $item['id'] ); ?>"
 						class="<?php echo 0 === $index ? '' : 'hidden'; ?> grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch"
 					>
 						<figure class="lg:col-span-5 flex flex-col">
 							<div class="flex-1 overflow-hidden bg-[#F4F1EA] min-h-[300px] lg:min-h-[420px]">
-								<img src="<?php echo esc_url( $item['image'] ); ?>" alt="<?php echo esc_attr( $item['title'] ); ?>" loading="lazy" class="w-full h-full object-cover object-center">
+								<img src="<?php echo esc_url( $item['image'] ); ?>" alt="<?php echo esc_attr( $item['title'] ); ?>" width="960" height="720" loading="lazy" decoding="async" class="w-full h-full object-cover object-center">
 							</div>
 							<figcaption class="mt-3 text-xs font-editorial italic text-[#526670]">
 								<?php echo esc_html( $item['caption'] ); ?>
@@ -674,6 +687,8 @@ $estante_obra_propia = new WP_Query(
 								<img
 									src="<?php echo esc_url( $pillar_img_url ); ?>"
 									alt="<?php echo esc_attr( $p['alt'] ); ?>"
+									width="800"
+									height="500"
 									loading="lazy"
 									decoding="async"
 									referrerpolicy="no-referrer"
@@ -993,6 +1008,8 @@ $estante_obra_propia = new WP_Query(
 								<img
 									src="<?php echo esc_url( $cover_url ); ?>"
 									alt="<?php the_title_attribute(); ?>"
+									width="960"
+									height="720"
 									loading="lazy"
 									decoding="async"
 									referrerpolicy="no-referrer"
@@ -1002,9 +1019,13 @@ $estante_obra_propia = new WP_Query(
 							<div class="p-7 flex-1 flex flex-col justify-between">
 								<div>
 									<p class="text-xs text-[#526670]">
-										<span class="text-[#B8865B]"><?php echo esc_html( $cat_name ); ?></span>
+										<?php if ( ! empty( $cats ) ) : ?>
+											<a href="<?php echo esc_url( get_category_link( $cats[0]->term_id ) ); ?>" class="text-[#B8865B] hover:underline"><?php echo esc_html( $cat_name ); ?></a>
+										<?php else : ?>
+											<span class="text-[#B8865B]"><?php echo esc_html( $cat_name ); ?></span>
+										<?php endif; ?>
 										<span aria-hidden="true"> · </span>
-										<span><?php echo esc_html( get_the_date() ); ?></span>
+										<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
 										<span aria-hidden="true"> · </span>
 										<span><?php echo esc_html( tattva_reading_time() ); ?></span>
 									</p>
@@ -1023,6 +1044,14 @@ $estante_obra_propia = new WP_Query(
 					<?php endwhile; ?>
 				</div>
 				<?php wp_reset_postdata(); ?>
+				<?php
+				$bitacora_archive_url = get_permalink( get_option( 'page_for_posts' ) ) ?: home_url( '/bitacora/' );
+				?>
+				<div class="mt-12 pt-8 border-t border-hairline flex justify-end">
+					<a href="<?php echo esc_url( $bitacora_archive_url ); ?>" class="inline-flex items-center gap-2 text-xs font-medium tracking-[0.06em] text-[#1C2226] hover:text-[#B8865B] transition-colors">
+						<?php esc_html_e( 'Explorar el archivo completo de la Bitácora →', 'tattva-shala' ); ?>
+					</a>
+				</div>
 			<?php else : ?>
 				<p class="mt-10 text-sm text-[#526670]">
 					<?php esc_html_e( 'Publica tu primera entrada en las categorías «Práctica & Técnica» o «En Ruta & Crónicas de Viaje» para mostrarla en la Bitácora.', 'tattva-shala' ); ?>

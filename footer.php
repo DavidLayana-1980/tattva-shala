@@ -38,10 +38,10 @@ $social_icons = array(
 				</p>
 			</div>
 
-			<div class="md:col-span-3">
-				<h3 class="text-xs tracking-[0.14em] text-[#F4F1EA]/55 mb-5">
+			<nav aria-label="<?php esc_attr_e( 'Navegación de pie de página', 'tattva-shala' ); ?>" class="md:col-span-3">
+				<h2 class="text-xs font-normal tracking-[0.14em] text-[#F4F1EA]/55 mb-5">
 					<?php esc_html_e( 'Secciones', 'tattva-shala' ); ?>
-				</h3>
+				</h2>
 				<ul class="space-y-3 text-sm text-[#F4F1EA]/80">
 					<li><a href="<?php echo esc_url( tattva_get_origen_url() ); ?>" class="hover:text-[#B8865B] transition-colors">Origen · Acerca de mí</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/#sede' ) ); ?>" class="hover:text-[#B8865B] transition-colors">Sede Guayaquil</a></li>
@@ -49,18 +49,18 @@ $social_icons = array(
 					<li><a href="<?php echo esc_url( $clases_url ); ?>" class="hover:text-[#B8865B] transition-colors">Clases · Públicas y Privadas</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/#en-ruta' ) ); ?>" class="hover:text-[#B8865B] transition-colors">Próximas Rutas &amp; Archivo</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/#biblioteca' ) ); ?>" class="hover:text-[#B8865B] transition-colors">Biblioteca &amp; Librería</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/#bitacora' ) ); ?>" class="hover:text-[#B8865B] transition-colors">Bitácora Editorial</a></li>
+					<li><a href="<?php echo esc_url( get_permalink( get_option( 'page_for_posts' ) ) ?: home_url( '/#bitacora' ) ); ?>" class="hover:text-[#B8865B] transition-colors">Bitácora Editorial</a></li>
 				</ul>
-			</div>
+			</nav>
 
 			<div class="md:col-span-4">
-				<h3 class="text-xs tracking-[0.14em] text-[#F4F1EA]/55 mb-5">
+				<h2 class="text-xs font-normal tracking-[0.14em] text-[#F4F1EA]/55 mb-5">
 					<?php esc_html_e( 'Contacto Directo & Ubicación', 'tattva-shala' ); ?>
-				</h3>
-				<p class="text-sm text-[#F4F1EA]/80 leading-relaxed">
+				</h2>
+				<address class="not-italic text-sm text-[#F4F1EA]/80 leading-relaxed">
 					Sede permanente · Guayaquil, Ecuador<br>
 					Práctica matinal Mysore · Lunes a Sábado
-				</p>
+				</address>
 
 				<!-- Indicador discreto de ubicación itinerante automática -->
 				<div class="mt-5 pt-4 border-t border-[#F4F1EA]/12">

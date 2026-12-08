@@ -76,6 +76,24 @@ $private_classes = new WP_Query(
 	<!-- Apertura Editorial -->
 	<section class="pt-32 md:pt-40 pb-16 md:pb-20 border-b border-hairline">
 		<div class="max-w-[1280px] mx-auto px-6 md:px-10">
+			<?php
+			if ( function_exists( 'tattva_render_breadcrumbs' ) ) {
+				echo '<div class="mb-6">';
+				tattva_render_breadcrumbs(
+					array(
+						array(
+							'label' => 'Inicio',
+							'url'   => home_url( '/' ),
+						),
+						array(
+							'label' => 'Clases',
+							'url'   => '',
+						),
+					)
+				);
+				echo '</div>';
+			}
+			?>
 			<div class="max-w-3xl">
 				<p class="text-xs tracking-[0.14em] text-[#526670] mb-5">
 					Archivo de Práctica en Video · Acceso Abierto &amp; Sala Privada
