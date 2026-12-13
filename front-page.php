@@ -1339,29 +1339,32 @@ $estante_obra_propia = new WP_Query(
 					<?php
 					while ( $journal_query->have_posts() ) :
 						$journal_query->the_post();
-						$cats      = get_the_category();
-						$cat_slugs = implode( ' ', wp_list_pluck( $cats, 'slug' ) );
-						$cat_name  = ! empty( $cats ) ? $cats[0]->name : __( 'Bitácora', 'tattva-shala' );
-						$cover_url = tattva_get_post_cover_url( get_the_ID(), 'tattva-editorial-card' );
+						$card_id        = get_the_ID();
+						$cats           = get_the_category( $card_id );
+						$cat_slugs      = implode( ' ', wp_list_pluck( $cats, 'slug' ) );
+						$cat_name       = ! empty( $cats ) ? $cats[0]->name : __( 'Bitácora', 'tattva-shala' );
+						$cover_url      = tattva_get_post_cover_url( $card_id, 'tattva-editorial-card' );
+						$cover_fallback = function_exists( 'tattva_get_post_cover_fallback_url' ) ? tattva_get_post_cover_fallback_url( $card_id ) : '';
+						$cover_alt      = function_exists( 'tattva_get_post_cover_alt' ) ? tattva_get_post_cover_alt( $card_id ) : wp_strip_all_tags( get_the_title() );
 						?>
 						<article data-journal-card data-categories="<?php echo esc_attr( $cat_slugs ); ?>" class="bg-[#F4F1EA] border border-hairline flex flex-col justify-between">
-							<a href="<?php the_permalink(); ?>" class="block overflow-hidden aspect-[4/3] bg-[#EBE6DC]">
+							<a href="<?php the_permalink(); ?>" class="tattva-card-media-wrap block overflow-hidden aspect-[4/3] bg-[#EBE6DC] flex items-center justify-center">
 								<?php if ( ! empty( $cover_url ) ) : ?>
 									<img
 										src="<?php echo esc_url( $cover_url ); ?>"
-										alt="<?php the_title_attribute(); ?>"
-										width="960"
-										height="720"
+										alt="<?php echo esc_attr( $cover_alt ); ?>"
 										loading="lazy"
 										decoding="async"
 										referrerpolicy="no-referrer"
+										data-tattva-card-img="1"
+										<?php echo '' !== $cover_fallback ? 'data-tattva-drive-fallback="' . esc_url( $cover_fallback ) . '"' : ''; ?>
 										class="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
 									>
 								<?php else : ?>
 									<?php
 									tattva_render_theme_image(
 										'cronicas-india.jpg',
-										get_the_title(),
+										$cover_alt,
 										array(
 											'class' => 'w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]',
 											'sizes' => '(max-width: 768px) 100vw, 25vw',

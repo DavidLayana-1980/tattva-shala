@@ -1,0 +1,149 @@
+/**
+ * Tattva Shala — Estilos del Editor de WordPress (Gutenberg / Clásico)
+ * Replica con fidelidad la estética editorial de single.php:
+ * fondo lino #F4F1EA, ancho de 980px, tipografía Cormorant Garamond + Plus Jakarta Sans,
+ * citas, separadores · · · y fotografías verticales sin recortes.
+ */
+
+:root {
+  --tattva-linen: #F4F1EA;
+  --tattva-parchment: #EBE6DC;
+  --tattva-charcoal: #1C2226;
+  --tattva-slate: #526670;
+  --tattva-clay-text: #86552E;
+  --tattva-hairline: rgba(28, 34, 38, 0.12);
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+body.editor-styles-wrapper,
+body#tinymce.wp-editor {
+  background-color: var(--tattva-linen) !important;
+  color: rgba(28, 34, 38, 0.92) !important;
+  font-family: var(--font-body) !important;
+  font-size: 1.125rem !important;
+  line-height: 1.88 !important;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+/* Columna editorial uniforme de 980px en el editor */
+.editor-styles-wrapper .wp-block,
+.editor-styles-wrapper .editor-post-title__block,
+.editor-styles-wrapper .block-editor-block-list__layout > * {
+  max-width: 980px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+.editor-styles-wrapper .editor-post-title__input,
+.editor-styles-wrapper h1.wp-block-post-title {
+  font-family: var(--font-editorial) !important;
+  font-weight: 400 !important;
+  font-size: clamp(2.25rem, 4.4vw, 3.65rem) !important;
+  line-height: 1.08 !important;
+  color: var(--tattva-charcoal) !important;
+  text-align: center;
+}
+
+.editor-styles-wrapper h2,
+.editor-styles-wrapper h3,
+body#tinymce.wp-editor h2,
+body#tinymce.wp-editor h3 {
+  font-family: var(--font-editorial) !important;
+  font-weight: 400 !important;
+  color: var(--tattva-charcoal) !important;
+  line-height: 1.16 !important;
+  margin-top: 2.75rem;
+  margin-bottom: 1rem;
+}
+
+.editor-styles-wrapper h2,
+body#tinymce.wp-editor h2 {
+  font-size: 2.125rem !important;
+}
+
+.editor-styles-wrapper h3,
+body#tinymce.wp-editor h3 {
+  font-size: 1.55rem !important;
+}
+
+.editor-styles-wrapper p,
+body#tinymce.wp-editor p {
+  margin-bottom: 1.5rem;
+}
+
+.editor-styles-wrapper a,
+body#tinymce.wp-editor a {
+  color: var(--tattva-clay-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.editor-styles-wrapper blockquote,
+.editor-styles-wrapper .wp-block-quote,
+body#tinymce.wp-editor blockquote {
+  margin: 2.5rem auto;
+  padding: 1.75rem 0;
+  border: 0 !important;
+  border-top: 1px solid var(--tattva-hairline) !important;
+  border-bottom: 1px solid var(--tattva-hairline) !important;
+  font-family: var(--font-editorial) !important;
+  font-style: italic;
+  font-size: 1.65rem !important;
+  line-height: 1.38 !important;
+  color: var(--tattva-charcoal) !important;
+}
+
+.editor-styles-wrapper hr,
+.editor-styles-wrapper .wp-block-separator,
+body#tinymce.wp-editor hr {
+  border: 0 !important;
+  height: auto !important;
+  background: transparent !important;
+  text-align: center;
+  margin: 2.75rem auto;
+}
+
+.editor-styles-wrapper hr::before,
+.editor-styles-wrapper .wp-block-separator::before,
+body#tinymce.wp-editor hr::before {
+  content: "·   ·   ·";
+  display: inline-block;
+  font-family: var(--font-editorial);
+  font-size: 1.35rem;
+  letter-spacing: 0.45em;
+  color: var(--tattva-clay-text);
+}
+
+/* Imágenes verticales y horizontales fieles sin recorte en el editor */
+.editor-styles-wrapper .wp-block-image,
+.editor-styles-wrapper figure,
+body#tinymce.wp-editor figure {
+  margin: 2.5rem auto !important;
+  text-align: center;
+}
+
+.editor-styles-wrapper .wp-block-image img,
+.editor-styles-wrapper figure img,
+body#tinymce.wp-editor img {
+  max-width: 100% !important;
+  max-height: 82vh !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  background-color: var(--tattva-parchment);
+}
+
+.editor-styles-wrapper .wp-block-image figcaption,
+.editor-styles-wrapper figure figcaption,
+body#tinymce.wp-editor figcaption {
+  margin-top: 0.75rem !important;
+  font-family: var(--font-editorial) !important;
+  font-style: italic !important;
+  font-size: 0.9375rem !important;
+  color: var(--tattva-slate) !important;
+}

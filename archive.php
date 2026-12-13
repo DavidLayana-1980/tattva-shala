@@ -85,31 +85,35 @@ $cat_ruta   = get_category_by_slug( 'en-ruta-y-viajes' );
 				$idx = 0;
 				while ( have_posts() ) :
 					the_post();
-					$is_first  = ( 0 === $idx && ! is_paged() );
-					$cover_url = tattva_get_post_cover_url( get_the_ID(), 'tattva-editorial-card' );
-					$cats      = get_the_category();
-					$cat_name  = ! empty( $cats ) ? $cats[0]->name : __( 'Bitácora', 'tattva-shala' );
+					$is_first       = ( 0 === $idx && ! is_paged() );
+					$card_id        = get_the_ID();
+					$cover_url      = tattva_get_post_cover_url( $card_id, 'tattva-editorial-card' );
+					$cover_fallback = function_exists( 'tattva_get_post_cover_fallback_url' ) ? tattva_get_post_cover_fallback_url( $card_id ) : '';
+					$cover_alt      = function_exists( 'tattva_get_post_cover_alt' ) ? tattva_get_post_cover_alt( $card_id ) : wp_strip_all_tags( get_the_title() );
+					$card_location  = trim( (string) get_post_meta( $card_id, '_tattva_post_location', true ) );
+					$cats           = get_the_category( $card_id );
+					$cat_name       = ! empty( $cats ) ? $cats[0]->name : __( 'Bitácora', 'tattva-shala' );
 					$idx++;
 					?>
 					<article id="post-<?php the_ID(); ?>" <?php post_class( 'bg-[#EBE6DC] border border-hairline flex flex-col justify-between' ); ?>>
-						<a href="<?php the_permalink(); ?>" class="block overflow-hidden aspect-[4/3] bg-[#1C2226]">
+						<a href="<?php the_permalink(); ?>" class="tattva-card-media-wrap block overflow-hidden aspect-[4/3] bg-[#EBE6DC] flex items-center justify-center">
 							<?php if ( ! empty( $cover_url ) ) : ?>
 								<img
 									src="<?php echo esc_url( $cover_url ); ?>"
-									alt="<?php the_title_attribute(); ?>"
-									width="960"
-									height="720"
+									alt="<?php echo esc_attr( $cover_alt ); ?>"
 									loading="<?php echo $is_first ? 'eager' : 'lazy'; ?>"
 									<?php echo $is_first ? 'fetchpriority="high"' : ''; ?>
 									decoding="async"
 									referrerpolicy="no-referrer"
+									data-tattva-card-img="1"
+									<?php echo '' !== $cover_fallback ? 'data-tattva-drive-fallback="' . esc_url( $cover_fallback ) . '"' : ''; ?>
 									class="w-full h-full object-cover transition-transform duration-500 hover:scale-[1.03]"
 								>
 							<?php else : ?>
 								<?php
 								tattva_render_theme_image(
 									'cronicas-india.jpg',
-									get_the_title(),
+									$cover_alt,
 									array(
 										'loading'       => $is_first ? 'eager' : 'lazy',
 										'fetchpriority' => $is_first ? 'high' : '',
@@ -124,10 +128,14 @@ $cat_ruta   = get_category_by_slug( 'en-ruta-y-viajes' );
 							<div>
 								<p class="text-xs text-[#526670]">
 									<span class="text-[#86552E] font-medium"><?php echo esc_html( $cat_name ); ?></span>
+									<?php if ( '' !== $card_location ) : ?>
+										<span aria-hidden="true"> · </span>
+										<span><?php echo esc_html( $card_location ); ?></span>
+									<?php endif; ?>
 									<span aria-hidden="true"> · </span>
 									<time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time>
 									<span aria-hidden="true"> · </span>
-									<span><?php echo esc_html( tattva_reading_time() ); ?></span>
+									<span><?php echo esc_html( tattva_reading_time( $card_id ) ); ?></span>
 								</p>
 								<h2 class="mt-3 font-editorial text-2xl text-[#1C2226] leading-snug">
 									<a href="<?php the_permalink(); ?>" class="hover:text-[#86552E] transition-colors"><?php the_title(); ?></a>

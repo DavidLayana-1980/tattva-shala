@@ -117,34 +117,128 @@ body.admin-bar #site-header {
   pointer-events: none;
 }
 
+/* Barra de progreso de lectura ultrasutil (solo single.php) */
+.tattva-reading-progress {
+  position: fixed;
+  top: 72px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: transparent;
+  z-index: 35;
+  pointer-events: none;
+}
+
+body.admin-bar .tattva-reading-progress {
+  top: 104px;
+}
+
+@media (max-width: 782px) {
+  body.admin-bar .tattva-reading-progress {
+    top: 118px;
+  }
+}
+
+.tattva-reading-progress-bar {
+  height: 100%;
+  width: 0;
+  background-color: var(--tattva-clay-text);
+  transition: width 90ms linear;
+}
+
 /* Prosa editorial estilo revista Cereal / Kinfolk para single.php
-   En laptop/escritorio, el texto y las imágenes comparten el mismo ancho exacto (1120px contenedor). */
+   En laptop/escritorio, el texto y las imágenes comparten exactamente el mismo ancho (980px contenedor). */
 .tattva-single-cover {
   width: 100%;
-  max-width: 1120px;
+  max-width: 980px;
   margin-left: auto;
   margin-right: auto;
 }
 
+.tattva-cover-frame {
+  width: 100%;
+  background-color: var(--tattva-parchment);
+}
+
+.tattva-cover-img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tattva-cover-frame.is-portrait {
+  padding: 1rem;
+}
+
+.tattva-cover-img.is-portrait {
+  width: auto;
+  max-width: 100%;
+  max-height: 82vh;
+  object-fit: contain;
+}
+
+.tattva-single-cover.is-portrait figcaption {
+  text-align: center;
+}
+
+/* Tarjetas de Bitácora: fotos verticales íntegras sin recorte de rostros ni bordes */
+.tattva-card-media-wrap.is-portrait {
+  padding: 0.6rem;
+  background-color: var(--tattva-parchment);
+}
+
+.tattva-card-media-wrap.is-portrait img {
+  width: auto !important;
+  height: 100% !important;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain !important;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Aviso sobrio cuando una imagen externa (ej. Google Drive privado) no logra cargar */
+.tattva-media-error-notice {
+  width: 100%;
+  padding: 1.5rem 1.25rem;
+  background-color: var(--tattva-parchment);
+  border: 1px solid var(--tattva-hairline);
+  border-left: 3px solid var(--tattva-clay-text);
+  color: var(--tattva-slate);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  text-align: left;
+}
+
+.tattva-media-error-notice strong {
+  display: block;
+  color: var(--tattva-charcoal);
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
 .tattva-prose {
   width: 100%;
-  font-size: 1.0625rem;
-  line-height: 1.85;
+  font-size: 1.125rem;
+  line-height: 1.88;
   color: rgba(28, 34, 38, 0.92);
 }
 
 .tattva-prose > p:first-of-type::first-letter {
   font-family: var(--font-editorial);
-  font-size: 3.75rem;
-  line-height: 0.85;
+  font-size: 3.9rem;
+  line-height: 0.84;
   float: left;
-  margin-right: 0.65rem;
-  margin-top: 0.2rem;
+  margin-right: 0.7rem;
+  margin-top: 0.22rem;
   color: var(--tattva-charcoal);
 }
 
 .tattva-prose p {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.6rem;
 }
 
 .tattva-prose h2,
@@ -152,22 +246,22 @@ body.admin-bar #site-header {
   font-family: var(--font-editorial);
   font-weight: 400;
   color: var(--tattva-charcoal);
-  margin-top: 2.75rem;
-  margin-bottom: 1rem;
-  line-height: 1.15;
+  margin-top: 3rem;
+  margin-bottom: 1.1rem;
+  line-height: 1.16;
 }
 
 .tattva-prose h2 {
-  font-size: 2rem;
+  font-size: 2.125rem;
 }
 
 .tattva-prose h3 {
-  font-size: 1.5rem;
+  font-size: 1.55rem;
 }
 
 .tattva-prose ul,
 .tattva-prose ol {
-  margin: 1.5rem 0;
+  margin: 1.6rem 0;
   padding-left: 1.5rem;
 }
 
@@ -180,7 +274,7 @@ body.admin-bar #site-header {
 }
 
 .tattva-prose li {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.55rem;
 }
 
 .tattva-prose a {
@@ -194,24 +288,70 @@ body.admin-bar #site-header {
 }
 
 .tattva-prose blockquote {
-  margin: 2.75rem 0;
-  padding: 1.75rem 0;
+  margin: 2.9rem 0;
+  padding: 1.85rem 0;
   border-top: 1px solid var(--tattva-hairline);
   border-bottom: 1px solid var(--tattva-hairline);
   font-family: var(--font-editorial);
   font-style: italic;
   font-size: 1.65rem;
-  line-height: 1.35;
+  line-height: 1.38;
   color: var(--tattva-charcoal);
 }
 
-/* Fotografías externas y bloques de imagen alineados al mismo ancho exacto del texto */
+.tattva-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.tattva-prose blockquote cite {
+  display: block;
+  margin-top: 0.9rem;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tattva-slate);
+}
+
+/* Separador editorial de escena (--- / <hr>) para crónicas de viaje y ensayos */
+.tattva-prose hr {
+  border: 0;
+  height: auto;
+  margin: 3.25rem auto;
+  text-align: center;
+  background: transparent;
+}
+
+.tattva-prose hr::before {
+  content: "·   ·   ·";
+  display: inline-block;
+  font-family: var(--font-editorial);
+  font-size: 1.35rem;
+  letter-spacing: 0.45em;
+  color: var(--tattva-clay-text);
+  padding-left: 0.45em;
+}
+
+/* Fotografías externas y bloques de imagen alineados al ancho exacto (980px) sin recortar verticales */
 .tattva-prose .tattva-editorial-figure,
 .tattva-prose .wp-block-image,
 .tattva-prose figure {
   width: 100%;
   max-width: 100%;
-  margin: 2.75rem auto;
+  margin: 2.85rem auto;
+}
+
+.tattva-prose .tattva-editorial-media-frame {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--tattva-parchment);
+}
+
+.tattva-prose .tattva-editorial-media-frame.is-portrait {
+  padding: 0.85rem;
 }
 
 .tattva-prose .tattva-editorial-figure img,
@@ -227,17 +367,32 @@ body.admin-bar #site-header {
   background-color: var(--tattva-parchment);
 }
 
+.tattva-prose .tattva-editorial-figure img.is-portrait,
+.tattva-prose .wp-block-image img.is-portrait,
+.tattva-prose figure img.is-portrait,
+.tattva-prose > p > img.is-portrait {
+  width: auto;
+  max-width: 100%;
+  max-height: 82vh;
+  object-fit: contain;
+}
+
 .tattva-prose .tattva-editorial-figure figcaption,
 .tattva-prose .wp-block-image figcaption,
 .tattva-prose figure figcaption {
   margin-top: 0.75rem;
   font-family: var(--font-editorial);
   font-style: italic;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
   color: var(--tattva-slate);
 }
 
-/* Alinear .alignwide al mismo ancho exacto de la columna de lectura en single.php */
+.tattva-prose figure.is-portrait figcaption {
+  text-align: center;
+}
+
+/* Alinear .alignwide y .alignfull al mismo ancho exacto de la columna de lectura en single.php */
 .tattva-prose .alignwide {
   width: 100%;
   max-width: 100%;
@@ -486,7 +641,8 @@ body.admin-bar #site-header {
     animation: none;
   }
 
-  .tattva-entry-overlay {
+  .tattva-entry-overlay,
+  .tattva-reading-progress-bar {
     transition: none;
   }
 }

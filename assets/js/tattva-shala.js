@@ -572,12 +572,229 @@
     });
   }
 
+  /**
+   * Imágenes editoriales (portada, cuerpo y tarjetas):
+   * - Detecta orientación vertical automáticamente para mostrar la foto íntegra sin recortes.
+   * - Reintenta rutas alternativas de Google Drive ante fallos y muestra un aviso claro si los permisos bloquean la carga.
+   */
+  function extractGdriveIdFromUrl(url) {
+    const raw = String(url || "").trim();
+    let m = raw.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]{10,})/i);
+    if (m) return m[1];
+    m = raw.match(/\/(?:u\/\d+\/)?file\/d\/([a-zA-Z0-9_-]{10,})/i);
+    if (m) return m[1];
+    m = raw.match(/[?&]id=([a-zA-Z0-9_-]{10,})/i);
+    if (m) return m[1];
+    return "";
+  }
+
+  function applyOrientationState(img) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const isPortrait = img.naturalHeight > img.naturalWidth * 1.02;
+
+    img.classList.toggle("is-portrait", isPortrait);
+
+    const coverFrame = img.closest(".tattva-cover-frame");
+    if (coverFrame) coverFrame.classList.toggle("is-portrait", isPortrait);
+
+    const mediaFrame = img.closest(".tattva-editorial-media-frame");
+    if (mediaFrame) mediaFrame.classList.toggle("is-portrait", isPortrait);
+
+    const cardWrap = img.closest(".tattva-card-media-wrap");
+    if (cardWrap) cardWrap.classList.toggle("is-portrait", isPortrait);
+
+    const figure = img.closest("figure");
+    if (figure) figure.classList.toggle("is-portrait", isPortrait);
+  }
+
+  function showMediaErrorNotice(img) {
+    if (!img || img.dataset.tattvaErrorShown === "1") return;
+    img.dataset.tattvaErrorShown = "1";
+    img.style.display = "none";
+
+    const host =
+      img.closest(".tattva-cover-frame") ||
+      img.closest(".tattva-editorial-media-frame") ||
+      img.closest(".tattva-card-media-wrap") ||
+      img.parentElement;
+
+    if (!host || host.querySelector(".tattva-media-error-notice")) return;
+
+    const isCard = Boolean(img.closest(".tattva-card-media-wrap"));
+    const notice = document.createElement("div");
+    notice.className = "tattva-media-error-notice";
+    notice.setAttribute("role", "status");
+
+    if (isCard) {
+      notice.innerHTML =
+        "<strong>Imagen temporalmente no disponible</strong><span>Verifica los permisos del enlace externo si eres el editor.</span>";
+    } else {
+      notice.innerHTML =
+        "<strong>No se pudo cargar esta fotografía externa</strong><span>Si el enlace proviene de Google Drive, comprueba que el archivo esté compartido como «Cualquier persona con el enlace».</span>";
+    }
+    host.appendChild(notice);
+  }
+
+  function bindEditorialImages(root) {
+    const scope = root || document;
+    const imgs = scope.querySelectorAll(
+      "[data-tattva-editorial-img], [data-tattva-card-img], .tattva-prose img",
+    );
+
+    imgs.forEach(function (img) {
+      if (img.dataset.tattvaBound === "1") return;
+      img.dataset.tattvaBound = "1";
+
+      const handleError = function () {
+        const step = Number(img.dataset.tattvaFallbackStep || "0");
+        const primaryFallback = img.getAttribute("data-tattva-drive-fallback") || "";
+        const gdriveId =
+          extractGdriveIdFromUrl(img.currentSrc || img.src) ||
+          extractGdriveIdFromUrl(primaryFallback);
+
+        if (step === 0 && primaryFallback && img.src !== primaryFallback) {
+          img.dataset.tattvaFallbackStep = "1";
+          img.src = primaryFallback;
+          return;
+        }
+        if (step <= 1 && gdriveId) {
+          const secondary =
+            "https://drive.google.com/uc?export=view&id=" +
+            encodeURIComponent(gdriveId);
+          if (img.src !== secondary) {
+            img.dataset.tattvaFallbackStep = "2";
+            img.src = secondary;
+            return;
+          }
+        }
+        showMediaErrorNotice(img);
+      };
+
+      img.addEventListener("load", function () {
+        applyOrientationState(img);
+      });
+      img.addEventListener("error", handleError);
+
+      if (img.complete) {
+        if (img.naturalWidth > 0) {
+          applyOrientationState(img);
+        } else {
+          handleError();
+        }
+      }
+    });
+  }
+
+  window.tattvaBindEditorialImages = bindEditorialImages;
+
+  /**
+   * Barra de progreso de lectura ultrasutil (2px) en artículos individuales.
+   */
+  function initReadingProgress() {
+    const bar = document.querySelector("[data-reading-progress-bar]");
+    const content = document.querySelector("[data-reading-content]");
+    if (!bar || !content) return;
+
+    const header = document.getElementById("site-header");
+    const wrapper = bar.parentElement;
+    let ticking = false;
+
+    function syncTop() {
+      if (!wrapper || !header) return;
+      const rect = header.getBoundingClientRect();
+      wrapper.style.top = Math.max(0, Math.round(rect.bottom)) + "px";
+    }
+
+    function updateProgress() {
+      ticking = false;
+      const rect = content.getBoundingClientRect();
+      const scrollTop = window.scrollY || window.pageYOffset || 0;
+      const start = Math.max(0, rect.top + scrollTop - 160);
+      const end = Math.max(
+        start + 1,
+        rect.bottom + scrollTop - window.innerHeight * 0.72,
+      );
+      const ratio = Math.max(0, Math.min(1, (scrollTop - start) / (end - start)));
+      bar.style.width = (ratio * 100).toFixed(2) + "%";
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateProgress);
+      }
+    }
+
+    syncTop();
+    updateProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", function () {
+      syncTop();
+      updateProgress();
+    });
+  }
+
+  /**
+   * Botón discreto «Copiar enlace» en artículos de la Bitácora.
+   */
+  function initArticleShare() {
+    const copyBtns = document.querySelectorAll("[data-copy-article-url]");
+    if (!copyBtns.length) return;
+
+    copyBtns.forEach(function (btn) {
+      const originalLabel = btn.textContent.trim();
+      let resetTimer = null;
+
+      function confirmCopied() {
+        btn.textContent = "Enlace copiado ✓";
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(function () {
+          btn.textContent = originalLabel;
+        }, 2200);
+      }
+
+      btn.addEventListener("click", function () {
+        const url = btn.getAttribute("data-copy-article-url") || window.location.href;
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard
+            .writeText(url)
+            .then(confirmCopied)
+            .catch(function () {
+              fallbackCopy(url, confirmCopied);
+            });
+        } else {
+          fallbackCopy(url, confirmCopied);
+        }
+      });
+    });
+
+    function fallbackCopy(text, onSuccess) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        onSuccess();
+      } catch (e) {
+        // Silencioso si el navegador bloquea el portapapeles.
+      }
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initHeader();
     initEntryScreen();
     initPracticeTabs();
     initFivePillarsCarousel();
     initJournalFilter();
+    bindEditorialImages(document);
+    initReadingProgress();
+    initArticleShare();
     initHeroAndScrollReveals();
   });
 })();

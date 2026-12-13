@@ -135,13 +135,21 @@ function tattva_get_seo_context() {
 
 	if ( is_singular( 'post' ) ) {
 		$post_id            = get_queried_object_id();
-		$raw_excerpt        = has_excerpt( $post_id ) ? get_the_excerpt( $post_id ) : get_post_field( 'post_content', $post_id );
+		$custom_seo_title   = trim( (string) get_post_meta( $post_id, '_tattva_seo_title', true ) );
+		$custom_seo_desc    = trim( (string) get_post_meta( $post_id, '_tattva_seo_description', true ) );
+		$subtitle           = function_exists( 'tattva_get_post_subtitle' ) ? tattva_get_post_subtitle( $post_id ) : '';
+		$raw_excerpt        = '' !== $custom_seo_desc
+			? $custom_seo_desc
+			: ( '' !== $subtitle ? $subtitle : ( has_excerpt( $post_id ) ? get_the_excerpt( $post_id ) : get_post_field( 'post_content', $post_id ) ) );
 		$post_cover         = tattva_get_post_cover_url( $post_id, 'tattva-editorial-wide' );
-		$ctx['title']       = wp_strip_all_tags( get_the_title( $post_id ) ) . ' — ' . $site_name;
+		$cover_alt          = function_exists( 'tattva_get_post_cover_alt' ) ? tattva_get_post_cover_alt( $post_id ) : wp_strip_all_tags( get_the_title( $post_id ) );
+		$base_title         = '' !== $custom_seo_title ? $custom_seo_title : wp_strip_all_tags( get_the_title( $post_id ) );
+		$ctx['title']       = $base_title . ' — ' . $site_name;
 		$ctx['description'] = tattva_seo_truncate( $raw_excerpt, 155 ) ?: $ctx['description'];
 		$ctx['canonical']   = get_permalink( $post_id );
 		$ctx['og_type']     = 'article';
 		$ctx['image']       = $post_cover ?: $default_img;
+		$ctx['image_alt']   = $cover_alt;
 		return $ctx;
 	}
 
@@ -220,6 +228,12 @@ function tattva_filter_document_title_parts( $title ) {
 	if ( is_page_template( 'page-clases.php' ) ) {
 		return array( 'title' => 'Clases de Yoga Online: Abiertas y Privadas | Tattva Shala' );
 	}
+	if ( is_singular( 'post' ) ) {
+		$custom_seo_title = trim( (string) get_post_meta( get_queried_object_id(), '_tattva_seo_title', true ) );
+		if ( '' !== $custom_seo_title ) {
+			$title['title'] = $custom_seo_title;
+		}
+	}
 	return $title;
 }
 add_filter( 'document_title_parts', 'tattva_filter_document_title_parts', 20 );
@@ -248,8 +262,9 @@ function tattva_output_seo_meta_tags() {
 	echo '<meta property="og:description" content="' . esc_attr( $ctx['description'] ) . '">' . "\n";
 	echo '<meta property="og:url" content="' . esc_url( $ctx['canonical'] ) . '">' . "\n";
 	if ( ! empty( $ctx['image'] ) ) {
+		$img_alt = ! empty( $ctx['image_alt'] ) ? $ctx['image_alt'] : $ctx['title'];
 		echo '<meta property="og:image" content="' . esc_url( $ctx['image'] ) . '">' . "\n";
-		echo '<meta property="og:image:alt" content="' . esc_attr( $ctx['title'] ) . '">' . "\n";
+		echo '<meta property="og:image:alt" content="' . esc_attr( $img_alt ) . '">' . "\n";
 	}
 
 	if ( is_singular( 'post' ) ) {
@@ -260,13 +275,21 @@ function tattva_output_seo_meta_tags() {
 		if ( ! empty( $cats ) ) {
 			echo '<meta property="article:section" content="' . esc_attr( $cats[0]->name ) . '">' . "\n";
 		}
+		$tags = get_the_tags( $post_id );
+		if ( ! empty( $tags ) && ! is_wp_error( $tags ) ) {
+			foreach ( $tags as $tag ) {
+				echo '<meta property="article:tag" content="' . esc_attr( $tag->name ) . '">' . "\n";
+			}
+		}
 	}
 
 	echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
 	echo '<meta name="twitter:title" content="' . esc_attr( $ctx['title'] ) . '">' . "\n";
 	echo '<meta name="twitter:description" content="' . esc_attr( $ctx['description'] ) . '">' . "\n";
 	if ( ! empty( $ctx['image'] ) ) {
+		$img_alt = ! empty( $ctx['image_alt'] ) ? $ctx['image_alt'] : $ctx['title'];
 		echo '<meta name="twitter:image" content="' . esc_url( $ctx['image'] ) . '">' . "\n";
+		echo '<meta name="twitter:image:alt" content="' . esc_attr( $img_alt ) . '">' . "\n";
 	}
 }
 add_action( 'wp_head', 'tattva_output_seo_meta_tags', 2 );
@@ -539,13 +562,35 @@ function tattva_output_json_ld_schema() {
 
 	// 6. Artículo individual de la Bitácora (BlogPosting + BreadcrumbList).
 	if ( is_singular( 'post' ) ) {
-		$post_id     = get_queried_object_id();
-		$cover_url   = tattva_get_post_cover_url( $post_id, 'tattva-editorial-wide' ) ?: $default_img;
-		$cats        = get_the_category( $post_id );
-		$primary_cat = ! empty( $cats ) ? $cats[0] : null;
-		$word_count  = str_word_count( wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) );
-		$excerpt     = has_excerpt( $post_id ) ? get_the_excerpt( $post_id ) : get_post_field( 'post_content', $post_id );
-		$author_name = function_exists( 'tattva_get_public_author_name' ) ? tattva_get_public_author_name( $post_id ) : 'David Layana';
+		$post_id          = get_queried_object_id();
+		$cover_url        = tattva_get_post_cover_url( $post_id, 'tattva-editorial-wide' ) ?: $default_img;
+		$cats             = get_the_category( $post_id );
+		$primary_cat      = ! empty( $cats ) ? $cats[0] : null;
+		$raw_content      = get_post_field( 'post_content', $post_id );
+		$word_count       = function_exists( 'tattva_count_words_unicode' ) ? tattva_count_words_unicode( $raw_content ) : str_word_count( wp_strip_all_tags( $raw_content ) );
+		$custom_seo_desc  = trim( (string) get_post_meta( $post_id, '_tattva_seo_description', true ) );
+		$subtitle         = function_exists( 'tattva_get_post_subtitle' ) ? tattva_get_post_subtitle( $post_id ) : '';
+		$excerpt          = '' !== $custom_seo_desc ? $custom_seo_desc : ( '' !== $subtitle ? $subtitle : ( has_excerpt( $post_id ) ? get_the_excerpt( $post_id ) : $raw_content ) );
+		$location         = trim( (string) get_post_meta( $post_id, '_tattva_post_location', true ) );
+		$custom_keywords  = trim( (string) get_post_meta( $post_id, '_tattva_seo_keywords', true ) );
+		$author_name      = function_exists( 'tattva_get_public_author_name' ) ? tattva_get_public_author_name( $post_id ) : 'David Layana';
+
+		$keyword_list = array();
+		if ( '' !== $custom_keywords ) {
+			foreach ( explode( ',', $custom_keywords ) as $kw ) {
+				$kw = trim( $kw );
+				if ( '' !== $kw ) {
+					$keyword_list[] = $kw;
+				}
+			}
+		}
+		$post_tags = get_the_tags( $post_id );
+		if ( ! empty( $post_tags ) && ! is_wp_error( $post_tags ) ) {
+			foreach ( $post_tags as $tag ) {
+				$keyword_list[] = $tag->name;
+			}
+		}
+		$keyword_list = array_values( array_unique( $keyword_list ) );
 
 		$author_node = ( 'David Layana' === $author_name )
 			? array( '@id' => $person_id )
@@ -570,6 +615,15 @@ function tattva_output_json_ld_schema() {
 		);
 		if ( $primary_cat ) {
 			$article['articleSection'] = $primary_cat->name;
+		}
+		if ( ! empty( $keyword_list ) ) {
+			$article['keywords'] = implode( ', ', $keyword_list );
+		}
+		if ( '' !== $location ) {
+			$article['contentLocation'] = array(
+				'@type' => 'Place',
+				'name'  => $location,
+			);
 		}
 		$graph[] = $article;
 
