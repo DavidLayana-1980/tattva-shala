@@ -147,7 +147,8 @@ body.admin-bar .tattva-reading-progress {
 }
 
 /* Prosa editorial estilo revista Cereal / Kinfolk para single.php
-   En laptop/escritorio, el texto y las imágenes comparten exactamente el mismo ancho (980px contenedor). */
+   En laptop/escritorio, el texto y las imágenes horizontales comparten exactamente el mismo ancho (980px contenedor).
+   Las fotografías cuadradas y verticales se equilibran automáticamente según su proporción real sin recortes ni deformación. */
 .tattva-single-cover {
   width: 100%;
   max-width: 980px;
@@ -157,7 +158,10 @@ body.admin-bar .tattva-reading-progress {
 
 .tattva-cover-frame {
   width: 100%;
+  margin-left: auto;
+  margin-right: auto;
   background-color: var(--tattva-parchment);
+  transition: max-width 180ms ease;
 }
 
 .tattva-cover-img {
@@ -169,18 +173,49 @@ body.admin-bar .tattva-reading-progress {
   margin-right: auto;
 }
 
-.tattva-cover-frame.is-portrait {
-  padding: 1rem;
-}
-
-.tattva-cover-img.is-portrait {
-  width: auto;
+/* Portada según proporción detectada automáticamente */
+.tattva-single-cover.tattva-orient-landscape .tattva-cover-frame,
+.tattva-cover-frame.tattva-orient-landscape {
+  width: 100%;
   max-width: 100%;
-  max-height: 82vh;
-  object-fit: contain;
 }
 
-.tattva-single-cover.is-portrait figcaption {
+.tattva-single-cover.tattva-orient-square .tattva-cover-frame,
+.tattva-cover-frame.tattva-orient-square {
+  max-width: min(680px, 100%);
+  background-color: transparent;
+}
+
+.tattva-single-cover.tattva-orient-portrait .tattva-cover-frame,
+.tattva-cover-frame.tattva-orient-portrait {
+  max-width: min(600px, 100%);
+  background-color: transparent;
+}
+
+.tattva-single-cover.tattva-orient-portrait-tall .tattva-cover-frame,
+.tattva-cover-frame.tattva-orient-portrait-tall {
+  max-width: min(500px, 100%);
+  background-color: transparent;
+}
+
+.tattva-single-cover.tattva-orient-square figcaption {
+  max-width: min(680px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.tattva-single-cover.tattva-orient-portrait figcaption {
+  max-width: min(600px, 100%);
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+
+.tattva-single-cover.tattva-orient-portrait-tall figcaption {
+  max-width: min(500px, 100%);
+  margin-left: auto;
+  margin-right: auto;
   text-align: center;
 }
 
@@ -333,48 +368,90 @@ body.admin-bar .tattva-reading-progress {
   padding-left: 0.45em;
 }
 
-/* Fotografías externas y bloques de imagen alineados al ancho exacto (980px) sin recortar verticales */
+/* Fotografías externas y bloques de imagen:
+   - Horizontales: ocupan exactamente el 100% del ancho de la columna de lectura.
+   - Cuadradas: lámina centrada equilibrada (máx. 680px).
+   - Verticales (3:4, 2:3): lámina centrada equilibrada (máx. 600px).
+   - Verticales altas (9:16 móvil): lámina centrada proporcional (máx. 500px), sin encogerlas a tiras finas ni recortarlas. */
 .tattva-prose .tattva-editorial-figure,
 .tattva-prose .wp-block-image,
 .tattva-prose figure {
+  display: block;
   width: 100%;
   max-width: 100%;
   margin: 2.85rem auto;
 }
 
+.tattva-prose .tattva-editorial-figure.tattva-orient-landscape,
+.tattva-prose .wp-block-image.tattva-orient-landscape,
+.tattva-prose figure.tattva-orient-landscape {
+  width: 100%;
+  max-width: 100%;
+}
+
+.tattva-prose .tattva-editorial-figure.tattva-orient-square,
+.tattva-prose .wp-block-image.tattva-orient-square,
+.tattva-prose figure.tattva-orient-square {
+  width: 100%;
+  max-width: min(680px, 100%);
+}
+
+.tattva-prose .tattva-editorial-figure.tattva-orient-portrait,
+.tattva-prose .wp-block-image.tattva-orient-portrait,
+.tattva-prose figure.tattva-orient-portrait {
+  width: 100%;
+  max-width: min(600px, 100%);
+}
+
+.tattva-prose .tattva-editorial-figure.tattva-orient-portrait-tall,
+.tattva-prose .wp-block-image.tattva-orient-portrait-tall,
+.tattva-prose figure.tattva-orient-portrait-tall {
+  width: 100%;
+  max-width: min(500px, 100%);
+}
+
+.tattva-prose .tattva-editorial-figure.tattva-orient-small,
+.tattva-prose .wp-block-image.tattva-orient-small,
+.tattva-prose figure.tattva-orient-small {
+  width: fit-content;
+  max-width: 100%;
+}
+
 .tattva-prose .tattva-editorial-media-frame {
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   background-color: var(--tattva-parchment);
 }
 
-.tattva-prose .tattva-editorial-media-frame.is-portrait {
-  padding: 0.85rem;
-}
-
 .tattva-prose .tattva-editorial-figure img,
-.tattva-prose .wp-block-image img,
-.tattva-prose figure img,
+.tattva-prose .wp-block-image:not(.is-resized) img,
+.tattva-prose figure:not(.is-resized) img,
 .tattva-prose > p > img {
-  width: 100%;
-  max-width: 100%;
-  height: auto;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
   display: block;
   margin-left: auto;
   margin-right: auto;
   background-color: var(--tattva-parchment);
 }
 
-.tattva-prose .tattva-editorial-figure img.is-portrait,
-.tattva-prose .wp-block-image img.is-portrait,
-.tattva-prose figure img.is-portrait,
-.tattva-prose > p > img.is-portrait {
-  width: auto;
-  max-width: 100%;
-  max-height: 82vh;
-  object-fit: contain;
+.tattva-prose figure.tattva-orient-small img,
+.tattva-prose > p > img.tattva-orient-small {
+  width: auto !important;
+  max-width: 100% !important;
+}
+
+.tattva-prose > p > img.tattva-orient-square {
+  width: min(680px, 100%) !important;
+}
+
+.tattva-prose > p > img.tattva-orient-portrait {
+  width: min(600px, 100%) !important;
+}
+
+.tattva-prose > p > img.tattva-orient-portrait-tall {
+  width: min(500px, 100%) !important;
 }
 
 .tattva-prose .tattva-editorial-figure figcaption,
@@ -386,24 +463,20 @@ body.admin-bar .tattva-reading-progress {
   font-size: 0.9375rem;
   line-height: 1.45;
   color: var(--tattva-slate);
+  text-align: left;
 }
 
-.tattva-prose figure.is-portrait figcaption {
+.tattva-prose figure.tattva-orient-square figcaption,
+.tattva-prose figure.tattva-orient-portrait figcaption,
+.tattva-prose figure.tattva-orient-portrait-tall figcaption,
+.tattva-prose figure.tattva-orient-small figcaption {
   text-align: center;
 }
 
 /* Alinear .alignwide y .alignfull al mismo ancho exacto de la columna de lectura en single.php */
-.tattva-prose .alignwide {
-  width: 100%;
-  max-width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-  transform: none;
-}
-
-.tattva-prose .alignfull {
-  max-width: 100%;
-  width: 100%;
+.tattva-prose .alignwide,
+.tattva-prose .alignfull,
+.tattva-prose .wp-block-image.aligncenter {
   margin-left: auto;
   margin-right: auto;
   transform: none;

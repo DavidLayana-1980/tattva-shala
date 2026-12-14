@@ -262,8 +262,124 @@
     });
   }
 
+  /**
+   * Detecta automáticamente la proporción real de cada imagen dentro del editor
+   * (Gutenberg con o sin iframe editor-canvas) y aplica las mismas clases
+   * editoriales del sitio publicado: horizontal 100%, cuadrada 680px,
+   * vertical 600px y vertical alta 9:16 500px.
+   */
+  const EDITOR_ORIENT_CLASSES = [
+    "tattva-orient-landscape",
+    "tattva-orient-square",
+    "tattva-orient-portrait",
+    "tattva-orient-portrait-tall",
+    "tattva-orient-small",
+  ];
+
+  function classifyEditorOrientation(width, height) {
+    if (!width || !height) return "tattva-orient-landscape";
+    const ratio = width / height;
+    if (width < 420 && height < 420) return "tattva-orient-small";
+    if (ratio >= 1.05) return "tattva-orient-landscape";
+    if (ratio >= 0.92) return "tattva-orient-square";
+    if (ratio >= 0.62) return "tattva-orient-portrait";
+    return "tattva-orient-portrait-tall";
+  }
+
+  function applyEditorOrientationClass(el, orientClass) {
+    if (!el || !el.classList) return;
+    if (el.classList.contains(orientClass)) return;
+    EDITOR_ORIENT_CLASSES.forEach(function (cls) {
+      el.classList.remove(cls);
+    });
+    el.classList.add(orientClass);
+  }
+
+  function syncEditorImageOrientation(img) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const orientClass = classifyEditorOrientation(img.naturalWidth, img.naturalHeight);
+    applyEditorOrientationClass(img, orientClass);
+
+    const figure = img.closest("figure, .wp-block-image");
+    if (figure) {
+      applyEditorOrientationClass(figure, orientClass);
+    }
+  }
+
+  function scanEditorDocumentImages(doc) {
+    if (!doc || typeof doc.querySelectorAll !== "function") return;
+    const imgs = doc.querySelectorAll(".editor-styles-wrapper .wp-block-image img, .editor-styles-wrapper figure img");
+    imgs.forEach(function (img) {
+      if (img.dataset.tattvaEditorOrientBound !== "1") {
+        img.dataset.tattvaEditorOrientBound = "1";
+        img.addEventListener("load", function () {
+          syncEditorImageOrientation(img);
+        });
+      }
+      if (img.complete && img.naturalWidth > 0) {
+        syncEditorImageOrientation(img);
+      }
+    });
+  }
+
+  function initEditorCanvasOrientationSync() {
+    const observedDocs = new WeakSet();
+
+    function watchDoc(doc) {
+      if (!doc || !doc.body || observedDocs.has(doc)) return;
+      observedDocs.add(doc);
+      scanEditorDocumentImages(doc);
+
+      if (typeof MutationObserver !== "undefined") {
+        const observer = new MutationObserver(function () {
+          scanEditorDocumentImages(doc);
+        });
+        observer.observe(doc.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["src"],
+        });
+      }
+    }
+
+    function attachAllCanvases() {
+      watchDoc(document);
+      const canvasIframe = document.querySelector('iframe[name="editor-canvas"]');
+      if (canvasIframe) {
+        if (canvasIframe.dataset.tattvaCanvasHooked !== "1") {
+          canvasIframe.dataset.tattvaCanvasHooked = "1";
+          canvasIframe.addEventListener("load", function () {
+            try {
+              if (canvasIframe.contentDocument) {
+                watchDoc(canvasIframe.contentDocument);
+              }
+            } catch (e) {
+              // Ignorar si el iframe aún no es accesible.
+            }
+          });
+        }
+        try {
+          if (canvasIframe.contentDocument && canvasIframe.contentDocument.body) {
+            watchDoc(canvasIframe.contentDocument);
+          }
+        } catch (e) {
+          // Ignorar acceso cruzado.
+        }
+      }
+    }
+
+    attachAllCanvases();
+
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      const rootObserver = new MutationObserver(attachAllCanvases);
+      rootObserver.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMetaboxHelpers();
     initGutenbergDriveAutoConvert();
+    initEditorCanvasOrientationSync();
   });
 })();

@@ -1304,12 +1304,44 @@ function tattva_enhance_external_editorial_media( $content ) {
 		$content
 	);
 
-	// 4. Si una <figure> tiene <figcaption> pero su <img> trae alt="" vacío o sin alt, heredar el pie como alt.
+	// 4. En <figure>: detectar orientación en servidor para imágenes locales (wp-image-ID) y heredar alt desde <figcaption>.
 	$content = preg_replace_callback(
 		'#<figure\b[^>]*>.*?</figure>#is',
 		function ( $matches ) use ( $post_id ) {
 			$figure_html = $matches[0];
-			$caption     = '';
+
+			// 4a. Si la imagen es un adjunto de WordPress (wp-image-123), añadir clase de orientación sin esperar a JS.
+			if ( preg_match( '/\bwp-image-(\d+)\b/i', $figure_html, $id_match ) ) {
+				$att_id   = absint( $id_match[1] );
+				$att_meta = $att_id ? wp_get_attachment_metadata( $att_id ) : false;
+				if ( is_array( $att_meta ) && ! empty( $att_meta['width'] ) && ! empty( $att_meta['height'] ) ) {
+					$w     = (int) $att_meta['width'];
+					$h     = (int) $att_meta['height'];
+					$ratio = $w / max( 1, $h );
+					if ( $w < 420 && $h < 420 ) {
+						$orient = 'tattva-orient-small';
+					} elseif ( $ratio >= 1.05 ) {
+						$orient = 'tattva-orient-landscape';
+					} elseif ( $ratio >= 0.92 ) {
+						$orient = 'tattva-orient-square';
+					} elseif ( $ratio >= 0.62 ) {
+						$orient = 'tattva-orient-portrait';
+					} else {
+						$orient = 'tattva-orient-portrait-tall';
+					}
+
+					if ( false === strpos( $figure_html, 'tattva-orient-' ) ) {
+						if ( preg_match( '/^<figure\b[^>]*class=(["\'])(.*?)\1/i', $figure_html ) ) {
+							$figure_html = preg_replace( '/^(<figure\b[^>]*class=["\'][^"\']*)(["\'])/i', '$1 ' . $orient . '$2', $figure_html, 1 );
+						} else {
+							$figure_html = preg_replace( '/^<figure\b/i', '<figure class="' . $orient . '"', $figure_html, 1 );
+						}
+					}
+				}
+			}
+
+			// 4b. Si tiene <figcaption> pero <img> trae alt="" vacío o sin alt, heredar el pie como alt.
+			$caption = '';
 			if ( preg_match( '#<figcaption\b[^>]*>(.*?)</figcaption>#is', $figure_html, $cm ) ) {
 				$caption = trim( wp_strip_all_tags( html_entity_decode( $cm[1], ENT_QUOTES, 'UTF-8' ) ) );
 			}

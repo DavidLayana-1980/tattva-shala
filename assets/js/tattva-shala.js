@@ -588,23 +588,65 @@
     return "";
   }
 
+  const ORIENTATION_CLASSES = [
+    "tattva-orient-landscape",
+    "tattva-orient-square",
+    "tattva-orient-portrait",
+    "tattva-orient-portrait-tall",
+    "tattva-orient-small",
+  ];
+
+  function classifyImageOrientation(width, height) {
+    if (!width || !height) return "tattva-orient-landscape";
+    const ratio = width / height;
+    if (width < 420 && height < 420) return "tattva-orient-small";
+    if (ratio >= 1.05) return "tattva-orient-landscape";
+    if (ratio >= 0.92) return "tattva-orient-square";
+    if (ratio >= 0.62) return "tattva-orient-portrait";
+    return "tattva-orient-portrait-tall";
+  }
+
+  function setOrientationClass(el, orientClass) {
+    if (!el) return;
+    ORIENTATION_CLASSES.forEach(function (cls) {
+      el.classList.remove(cls);
+    });
+    el.classList.add(orientClass);
+  }
+
   function applyOrientationState(img) {
     if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    const orientClass = classifyImageOrientation(
+      img.naturalWidth,
+      img.naturalHeight,
+    );
     const isPortrait = img.naturalHeight > img.naturalWidth * 1.02;
 
+    setOrientationClass(img, orientClass);
     img.classList.toggle("is-portrait", isPortrait);
 
     const coverFrame = img.closest(".tattva-cover-frame");
-    if (coverFrame) coverFrame.classList.toggle("is-portrait", isPortrait);
+    if (coverFrame) {
+      setOrientationClass(coverFrame, orientClass);
+      coverFrame.classList.toggle("is-portrait", isPortrait);
+    }
 
     const mediaFrame = img.closest(".tattva-editorial-media-frame");
-    if (mediaFrame) mediaFrame.classList.toggle("is-portrait", isPortrait);
+    if (mediaFrame) {
+      setOrientationClass(mediaFrame, orientClass);
+      mediaFrame.classList.toggle("is-portrait", isPortrait);
+    }
 
     const cardWrap = img.closest(".tattva-card-media-wrap");
-    if (cardWrap) cardWrap.classList.toggle("is-portrait", isPortrait);
+    if (cardWrap) {
+      cardWrap.classList.toggle("is-portrait", isPortrait);
+    }
 
     const figure = img.closest("figure");
-    if (figure) figure.classList.toggle("is-portrait", isPortrait);
+    if (figure) {
+      setOrientationClass(figure, orientClass);
+      figure.classList.toggle("is-portrait", isPortrait);
+    }
   }
 
   function showMediaErrorNotice(img) {

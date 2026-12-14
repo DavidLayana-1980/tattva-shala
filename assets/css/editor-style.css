@@ -116,26 +116,75 @@ body#tinymce.wp-editor hr::before {
   color: var(--tattva-clay-text);
 }
 
-/* Imágenes verticales y horizontales fieles sin recorte en el editor */
+/* Imágenes fieles al publicado según orientación automática (horizontal 100%, cuadradas 680px, verticales 600px, verticales altas 500px) */
 .editor-styles-wrapper .wp-block-image,
 .editor-styles-wrapper figure,
 body#tinymce.wp-editor figure {
+  display: block !important;
+  width: 100% !important;
+  max-width: 980px !important;
   margin: 2.5rem auto !important;
+  text-align: left;
+}
+
+.editor-styles-wrapper .wp-block-image.tattva-orient-landscape,
+.editor-styles-wrapper figure.tattva-orient-landscape,
+body#tinymce.wp-editor figure.tattva-orient-landscape {
+  max-width: 980px !important;
+}
+
+.editor-styles-wrapper .wp-block-image.tattva-orient-square,
+.editor-styles-wrapper figure.tattva-orient-square,
+body#tinymce.wp-editor figure.tattva-orient-square {
+  max-width: min(680px, 100%) !important;
   text-align: center;
 }
 
-.editor-styles-wrapper .wp-block-image img,
+.editor-styles-wrapper .wp-block-image.tattva-orient-portrait,
+.editor-styles-wrapper figure.tattva-orient-portrait,
+body#tinymce.wp-editor figure.tattva-orient-portrait {
+  max-width: min(600px, 100%) !important;
+  text-align: center;
+}
+
+.editor-styles-wrapper .wp-block-image.tattva-orient-portrait-tall,
+.editor-styles-wrapper figure.tattva-orient-portrait-tall,
+body#tinymce.wp-editor figure.tattva-orient-portrait-tall {
+  max-width: min(500px, 100%) !important;
+  text-align: center;
+}
+
+.editor-styles-wrapper .wp-block-image.tattva-orient-small,
+.editor-styles-wrapper figure.tattva-orient-small {
+  width: fit-content !important;
+  max-width: 100% !important;
+  text-align: center;
+}
+
+/* Mantener el contenedor ResizableBox de Gutenberg ajustado exactamente a la lámina */
+.editor-styles-wrapper .wp-block-image:not(.is-resized) .components-resizable-box__container {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.editor-styles-wrapper .wp-block-image:not(.is-resized) img,
 .editor-styles-wrapper figure img,
 body#tinymce.wp-editor img {
+  width: 100% !important;
   max-width: 100% !important;
-  max-height: 82vh !important;
-  width: auto !important;
+  max-height: none !important;
   height: auto !important;
-  object-fit: contain !important;
   display: block;
   margin-left: auto;
   margin-right: auto;
   background-color: var(--tattva-parchment);
+}
+
+.editor-styles-wrapper .wp-block-image.tattva-orient-small img,
+.editor-styles-wrapper figure.tattva-orient-small img {
+  width: auto !important;
+  max-width: 100% !important;
 }
 
 .editor-styles-wrapper .wp-block-image figcaption,
@@ -145,5 +194,17 @@ body#tinymce.wp-editor figcaption {
   font-family: var(--font-editorial) !important;
   font-style: italic !important;
   font-size: 0.9375rem !important;
+  line-height: 1.45 !important;
   color: var(--tattva-slate) !important;
+  text-align: left !important;
+}
+
+.editor-styles-wrapper .wp-block-image.tattva-orient-square figcaption,
+.editor-styles-wrapper .wp-block-image.tattva-orient-portrait figcaption,
+.editor-styles-wrapper .wp-block-image.tattva-orient-portrait-tall figcaption,
+.editor-styles-wrapper .wp-block-image.tattva-orient-small figcaption,
+.editor-styles-wrapper figure.tattva-orient-square figcaption,
+.editor-styles-wrapper figure.tattva-orient-portrait figcaption,
+.editor-styles-wrapper figure.tattva-orient-portrait-tall figcaption {
+  text-align: center !important;
 }
